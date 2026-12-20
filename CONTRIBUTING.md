@@ -4,7 +4,10 @@
 1. Rama corta desde `main`: `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`.
 2. Commits con [Conventional Commits](https://www.conventionalcommits.org/): `feat(orders): reject empty baskets`. Tipos: `feat fix docs test refactor build ci chore perf`. El título de la PR sigue la misma convención (lo comprueba CI).
 3. Un cambio por PR, con pruebas. No se reescribe el historial publicado.
-4. Versionado SemVer con tags anotados (`git tag -a v1.0.0 -m "..."`); el tag publica las imágenes. Anotar el cambio en `CHANGELOG.md`.
+4. Versionado SemVer con tags anotados (`git tag -a v1.0.0 -m "..."`); el tag publica las imágenes. Anotar el cambio en `CHANGELOG.md` y alinear la versión de `backend/pom.xml` y `frontend/package.json` (`npm version X.Y.Z --no-git-tag-version`).
+
+## Entorno
+Java 25, Node 24 / npm 11 y Docker (Compose v2). En Windows, usa Git Bash o WSL para los comandos de bash (`./mvnw`, `export`, `cp`); en PowerShell: `.\mvnw.cmd`, `$env:JWT_SECRET="..."`, `copy`.
 
 ## Puerta de calidad local
 ```bash

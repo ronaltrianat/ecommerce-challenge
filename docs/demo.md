@@ -1,6 +1,6 @@
 # Guía de demostración y guion del video
 
-Datos de demostración (perfil `demo`, activo por defecto en `.env.example`). Todas las cuentas usan la contraseña **`Demo-Password-1`**.
+Datos de demostración (perfil `demo`, activo por defecto en `.env.example`). Esta es la **fuente única** de las cuentas demo (el README solo resume tres). Todas usan la contraseña **`Demo-Password-1`**.
 
 | Usuario | Rol | Situación |
 |---|---|---|
@@ -38,5 +38,7 @@ El cotizador de la pantalla de orden muestra el desglose **antes** de confirmar.
 | 7:00 | Auditoría | Filtrar por entidad; abrir un registro con antes/después; mostrar el login fallido. |
 | 7:40 | Calidad | `./mvnw verify` (resumen), cobertura JaCoCo, ArchUnit, CI en GitHub, imágenes en GHCR. |
 | 9:00 | Cierre | Qué se decidió (ADR-0005, 0006), limitaciones (`supuestos.md`) y qué sigue. |
+
+**Importante — la promoción demo caduca.** Se crea relativa al día en que se creó la base de datos (hace 7 días → dentro de 30). Antes de grabar o de repetir la demo en un volumen viejo, recrea los datos (`docker compose down -v && docker compose up --build`) o ajusta la ventana en la pantalla *Promociones*. Las órdenes que crees durante la demo cambian los rankings de los reportes: para repetir con los mismos números, recrea los datos.
 
 Antes de grabar: probar el guion completo una vez, cerrar notificaciones, resolución 1080p, y verificar el enlace en una ventana de incógnito.

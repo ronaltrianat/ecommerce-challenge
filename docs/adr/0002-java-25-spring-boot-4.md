@@ -4,10 +4,10 @@
 * Fecha: 2026-12-20
 
 ## Contexto
-Java 25 es LTS y ya estaba instalado. Spring Boot 4.1 trae Spring Framework 7, Hibernate 7, Spring Security 7 y Jackson 3 (paquete `tools.jackson`). Hay menos documentación que para Boot 3, pero la prueba valora criterio técnico actual.
+Se necesita una plataforma con soporte a largo plazo para un servicio que debería poder mantenerse años. Spring Boot 4.1 trae Spring Framework 7, Hibernate 7, Spring Security 7 y Jackson 3 (paquete `tools.jackson`) y soporta oficialmente Java 25. Hay menos documentación que para Boot 3, pero es la línea vigente.
 
 ## Decisión
-Java 25 + Spring Boot 4.1.4, Maven Wrapper. Plan de contingencia (no necesario al final): bajar a 4.0.x. Sin Lombok ni MapStruct: records y mapeadores a mano. Sin H2 (ver ADR-0007).
+**Java 25 (LTS)** con **Spring Boot 4.1.4** y Maven Wrapper. Criterios: (1) es LTS, con actualizaciones de seguridad de varios proveedores y de la imagen `eclipse-temurin`; (2) Boot 4.1 lo soporta oficialmente, así que no se usa una combinación en el borde; (3) permite usar `record` para DTOs y comandos, y `RandomGenerator` para el pedido aleatorio inyectable y determinista en pruebas; (4) los *virtual threads* están disponibles aunque no se habilitaron: no se midió ninguna necesidad y el trabajo de una orden está dominado por la base de datos. Sin Lombok ni MapStruct (ADR-0012) y sin H2 (ADR-0007).
 
 ## Consecuencias
 * (+) Plataforma soportada a largo plazo; `ProblemDetail`, validación de métodos y cliente de pruebas modernos.

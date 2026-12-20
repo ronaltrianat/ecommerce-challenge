@@ -4,7 +4,7 @@
 * Fecha: 2026-12-20
 
 ## Contexto
-Dos clientes compran la última unidad a la vez. Leer el stock, comprobar en Java y escribir permite sobreventa (lectura sucia de la intención). Opciones: bloqueo pesimista `SELECT … FOR UPDATE`, bloqueo optimista con `@Version`, o una sentencia atómica.
+Dos clientes compran la última unidad a la vez. Leer el stock, comprobar en Java y escribir es un «comprobar y luego actuar» no atómico: dos transacciones leen la misma unidad disponible y ambas la descuentan (actualización perdida, sobreventa), incluso con `READ COMMITTED`. Opciones: bloqueo pesimista `SELECT … FOR UPDATE`, bloqueo optimista con `@Version`, o una sentencia atómica.
 
 ## Decisión
 Cada línea hace `UPDATE inventory SET quantity_on_hand = quantity_on_hand - :q WHERE product_id = :id AND quantity_on_hand >= :q`; 0 filas afectadas significa stock insuficiente (409) y se revierte toda la orden. Las filas se bloquean **ordenadas por `product_id`** para evitar interbloqueos entre órdenes que comparten productos. `CHECK (quantity_on_hand >= 0)` es la última defensa. Nivel de aislamiento por defecto (`READ COMMITTED`): suficiente porque la condición se evalúa dentro del propio UPDATE. `@Version` se usa solo en entidades editadas por humanos (productos, promociones), no en el stock.

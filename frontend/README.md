@@ -4,6 +4,8 @@ Angular 22 single-page app for the e-commerce API (`../backend`, contract in `..
 Zoneless change detection, signals, standalone components, lazy-loaded feature routes, Angular Material.
 All user-facing text is in Spanish; code and comments are in English.
 
+> **Language note:** this README is in English because it documents the frontend code, like the code itself; the project documentation (root `README.md`, `docs/`) is in Spanish. Start from the [root README](../README.md).
+
 ## Requirements
 
 Node 24 and npm 11. The backend must be reachable on `http://localhost:8080` for `npm start`
