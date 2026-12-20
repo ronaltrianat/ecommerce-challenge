@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.thomasgreg</groupId>
 	<artifactId>ecommerce</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0.1</version>
 	<name>ecommerce</name>
 	<description>E-commerce challenge PRT-232: products, inventory, orders</description>
 	<properties>

@@ -16,9 +16,9 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-    # Bound to localhost only: handy for psql, not exposed to the network.
+    # Bound to localhost only: handy for psql, not exposed to the network. Change DB_PORT in .env if 5432 is taken.
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
 
   api:
     build: ./backend
@@ -49,7 +49,7 @@ services:
 
   # Optional DB admin UI: docker compose --profile tools up
   pgadmin:
-    image: dpage/pgadmin4:latest
+    image: dpage/pgadmin4:9.20
     profiles: ["tools"]
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@example.com
