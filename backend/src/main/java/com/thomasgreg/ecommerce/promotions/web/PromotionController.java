@@ -23,6 +23,7 @@ import com.thomasgreg.ecommerce.promotions.application.PromotionService.Promotio
 import com.thomasgreg.ecommerce.promotions.domain.Promotion;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -85,7 +86,9 @@ class PromotionController {
 	}
 
 	@GetMapping("/active")
-	@Operation(summary = "The promotion in force right now", description = "204 when there is none. Lets the UI show the current rules.")
+	@Operation(summary = "The promotion in force right now", description = "204 when there is none. Lets the UI show the current rules.",
+			responses = { @ApiResponse(responseCode = "200", description = "The terms in force", content = @io.swagger.v3.oas.annotations.media.Content(mediaType = "application/json", schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = PromotionTerms.class))),
+					@ApiResponse(responseCode = "204", description = "No promotion in force", content = @io.swagger.v3.oas.annotations.media.Content) })
 	org.springframework.http.ResponseEntity<PromotionTerms> active() {
 		return pricing.activeAt(clock.instant()).map(org.springframework.http.ResponseEntity::ok)
 			.orElseGet(() -> org.springframework.http.ResponseEntity.noContent().build());

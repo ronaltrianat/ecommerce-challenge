@@ -28,6 +28,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/UserResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     put:
       tags:
       - Users
@@ -52,6 +59,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/UserResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/promotions/{id}:
     get:
       tags:
@@ -71,6 +85,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PromotionResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     put:
       tags:
       - Promotions
@@ -95,6 +116,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PromotionResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/products/{id}:
     get:
       tags:
@@ -114,6 +142,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ProductResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     put:
       tags:
       - Catalog
@@ -138,6 +173,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ProductResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     delete:
       tags:
       - Catalog
@@ -154,6 +196,13 @@ paths:
       responses:
         "204":
           description: No Content
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/users:
     get:
       tags:
@@ -183,11 +232,31 @@ paths:
           enum:
           - ACTIVE
           - DISABLED
-      - name: pageable
+      - name: page
         in: query
-        required: true
+        description: Zero-based page index (0..N)
+        required: false
         schema:
-          $ref: "#/components/schemas/Pageable"
+          type: integer
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        description: The size of the page to be returned
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+      - name: sort
+        in: query
+        description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
       responses:
         "200":
           description: OK
@@ -195,6 +264,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PageResponseUserResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     post:
       tags:
       - Users
@@ -212,6 +288,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/UserResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/promotions:
     get:
       tags:
@@ -226,6 +309,13 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/PromotionResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     post:
       tags:
       - Promotions
@@ -243,6 +333,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PromotionResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/products:
     get:
       tags:
@@ -290,11 +387,31 @@ paths:
         schema:
           type: string
           format: date-time
-      - name: pageable
+      - name: page
         in: query
-        required: true
+        description: Zero-based page index (0..N)
+        required: false
         schema:
-          $ref: "#/components/schemas/Pageable"
+          type: integer
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        description: The size of the page to be returned
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+      - name: sort
+        in: query
+        description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
       responses:
         "200":
           description: OK
@@ -302,6 +419,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PageResponseProductResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     post:
       tags:
       - Catalog
@@ -319,6 +443,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ProductResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/orders:
     get:
       tags:
@@ -353,11 +484,31 @@ paths:
         schema:
           type: string
           format: date-time
-      - name: pageable
+      - name: page
         in: query
-        required: true
+        description: Zero-based page index (0..N)
+        required: false
         schema:
-          $ref: "#/components/schemas/Pageable"
+          type: integer
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        description: The size of the page to be returned
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+      - name: sort
+        in: query
+        description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
       responses:
         "200":
           description: OK
@@ -365,6 +516,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PageResponseOrderSummary"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     post:
       tags:
       - Orders
@@ -388,12 +546,25 @@ paths:
               $ref: "#/components/schemas/CreateOrderRequest"
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Order created
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/OrderView"
+        "200":
+          description: "Idempotent replay: the order created by the first request"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderView"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/orders/{id}/cancel:
     post:
       tags:
@@ -414,6 +585,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/OrderView"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/orders/random:
     post:
       tags:
@@ -437,12 +615,25 @@ paths:
             schema:
               $ref: "#/components/schemas/RandomOrderRequest"
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Order created
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/OrderView"
+        "200":
+          description: "Idempotent replay: the order created by the first request"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderView"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/orders/quote:
     post:
       tags:
@@ -463,6 +654,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/QuoteView"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/inventory/{productId}/adjustments:
     post:
       tags:
@@ -490,6 +688,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/StockResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/categories:
     get:
       tags:
@@ -504,6 +709,13 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/CategoryResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     post:
       tags:
       - Catalog
@@ -521,6 +733,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/CategoryResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/auth/register:
     post:
       tags:
@@ -540,6 +759,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/UserResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
       security: []
   /api/v1/auth/login:
     post:
@@ -560,6 +786,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/TokenResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
       security: []
   /api/v1/users/{id}/status:
     patch:
@@ -589,6 +822,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/UserResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/products/{id}/active:
     patch:
       tags:
@@ -614,6 +854,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ProductResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/auth/password:
     patch:
       tags:
@@ -629,6 +876,13 @@ paths:
       responses:
         "204":
           description: No Content
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/reports/top-products:
     get:
       tags:
@@ -667,6 +921,13 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/TopProduct"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/reports/top-customers:
     get:
       tags:
@@ -705,6 +966,13 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/TopCustomer"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/reports/active-products:
     get:
       tags:
@@ -720,6 +988,13 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ActiveProduct"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/promotions/active:
     get:
       tags:
@@ -729,11 +1004,20 @@ paths:
       operationId: active
       responses:
         "200":
-          description: OK
+          description: The terms in force
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/PromotionTerms"
+        "204":
+          description: No promotion in force
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/orders/{id}:
     get:
       tags:
@@ -753,6 +1037,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/OrderView"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/inventory:
     get:
       tags:
@@ -804,6 +1095,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PageResponseStockRow"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/inventory/{productId}:
     get:
       tags:
@@ -823,6 +1121,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/StockRow"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/inventory/{productId}/movements:
     get:
       tags:
@@ -860,6 +1165,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PageResponseMovementRow"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/auth/me:
     get:
       tags:
@@ -873,6 +1185,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/UserResponse"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/audit-logs:
     get:
       tags:
@@ -937,6 +1256,13 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PageResponseAuditEntry"
+        default:
+          description: Error (RFC 9457 problem details). `code` is a stable machine-readable
+            identifier.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   schemas:
     UpdateUserRequest:
@@ -1167,31 +1493,6 @@ components:
       - name
       - price
       - sku
-    CreateOrderRequest:
-      type: object
-      properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/LineRequest"
-          maxItems: 50
-          minItems: 0
-      required:
-      - items
-    LineRequest:
-      type: object
-      properties:
-        productId:
-          type: integer
-          format: int64
-        quantity:
-          type: integer
-          format: int32
-          maximum: 1000
-          minimum: 1
-      required:
-      - productId
-      - quantity
     DiscountView:
       type: object
       properties:
@@ -1256,6 +1557,31 @@ components:
         version:
           type: integer
           format: int64
+    CreateOrderRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineRequest"
+          maxItems: 50
+          minItems: 0
+      required:
+      - items
+    LineRequest:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          format: int32
+          maximum: 1000
+          minimum: 1
+      required:
+      - productId
+      - quantity
     RandomOrderRequest:
       type: object
       properties:
@@ -1417,21 +1743,6 @@ components:
       required:
       - currentPassword
       - newPassword
-    Pageable:
-      type: object
-      properties:
-        page:
-          type: integer
-          format: int32
-          minimum: 0
-        size:
-          type: integer
-          format: int32
-          minimum: 1
-        sort:
-          type: array
-          items:
-            type: string
     PageResponseUserResponse:
       type: object
       properties:
@@ -1703,6 +2014,35 @@ components:
         totalPages:
           type: integer
           format: int32
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          description: "Stable error code, e.g. insufficient_stock"
+        requestId:
+          type: string
+          description: Correlates with the server logs and the audit trail
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
   securitySchemes:
     bearer-jwt:
       type: http

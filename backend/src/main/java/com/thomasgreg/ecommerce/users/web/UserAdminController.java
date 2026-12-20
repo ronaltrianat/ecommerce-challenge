@@ -2,6 +2,7 @@ package com.thomasgreg.ecommerce.users.web;
 
 import java.util.Map;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -60,7 +61,7 @@ class UserAdminController {
 	@GetMapping
 	@Operation(summary = "Search users", description = "q matches email or name. sort: email, fullName, createdAt.")
 	PageResponse<UserResponse> search(@RequestParam(required = false) String q, @RequestParam(required = false) Role role,
-			@RequestParam(required = false) UserStatus status, Pageable pageable) {
+			@RequestParam(required = false) UserStatus status, @ParameterObject Pageable pageable) {
 		return PageResponse.from(service.search(q, role, status, SORT.apply(pageable)), UserResponse::from);
 	}
 

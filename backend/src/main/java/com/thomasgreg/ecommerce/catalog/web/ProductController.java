@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -60,7 +61,7 @@ class ProductController {
 			@RequestParam(required = false) BigDecimal maxPrice, @RequestParam(required = false) Boolean active,
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant createdFrom,
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant createdTo,
-			Pageable pageable) {
+			@ParameterObject Pageable pageable) {
 		boolean admin = CurrentUser.require().admin();
 		var criteria = new ProductSearchCriteria(q, categoryId, minPrice, maxPrice, active, createdFrom, createdTo);
 		return PageResponse.from(service.search(criteria, SORT.apply(pageable), admin), ProductResponse::from);

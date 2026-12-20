@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -34,6 +35,9 @@ import com.thomasgreg.ecommerce.shared.SortWhitelist;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -73,7 +77,11 @@ class OrderController {
 	}
 
 	@PostMapping
-	@Operation(summary = "Place an order", description = "201 when created, 200 when the Idempotency-Key was already used (same order returned).")
+	@Operation(summary = "Place an order", description = "201 when created, 200 when the Idempotency-Key was already used (same order returned).",
+			responses = { @ApiResponse(responseCode = "201", description = "Order created",
+					content = @Content(mediaType = "application/json", schema = @Schema(implementation = OrderView.class))),
+			@ApiResponse(responseCode = "200", description = "Idempotent replay: the order created by the first request",
+					content = @Content(mediaType = "application/json", schema = @Schema(implementation = OrderView.class))) })
 	ResponseEntity<OrderView> create(@Parameter(description = KEY_DOC) @RequestHeader("Idempotency-Key") UUID key,
 			@Valid @RequestBody CreateOrderRequest request) {
 		return respond(placement.place(PlaceOrderCommand.standard(CurrentUser.require().id(), key, request.toLines())));
@@ -81,7 +89,11 @@ class OrderController {
 
 	@PostMapping("/random")
 	@Operation(summary = "Place a random order (\"pedido aleatorio\")",
-			description = "The server picks 1-5 active products that are in stock. The 50% discount applies only inside the promotion window.")
+			description = "The server picks 1-5 active products that are in stock. The 50% discount applies only inside the promotion window.",
+			responses = { @ApiResponse(responseCode = "201", description = "Order created",
+					content = @Content(mediaType = "application/json", schema = @Schema(implementation = OrderView.class))),
+			@ApiResponse(responseCode = "200", description = "Idempotent replay: the order created by the first request",
+					content = @Content(mediaType = "application/json", schema = @Schema(implementation = OrderView.class))) })
 	ResponseEntity<OrderView> createRandom(@Parameter(description = KEY_DOC) @RequestHeader("Idempotency-Key") UUID key,
 			@Valid @RequestBody(required = false) RandomOrderRequest request) {
 		int count = request == null || request.itemCount() == null ? 3 : request.itemCount();
@@ -100,7 +112,7 @@ class OrderController {
 			@RequestParam(required = false) OrderStatus status,
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
-			Pageable pageable) {
+			@ParameterObject Pageable pageable) {
 		return PageResponse.from(orders.list(customerId, status, from, to, SORT.apply(pageable)), s -> s);
 	}
 
