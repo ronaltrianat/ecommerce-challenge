@@ -1,0 +1,15 @@
+# Build
+target/
+node_modules/
+dist/
+.angular/
+# Env / secrets
+.env
+*.pem
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+# Logs
+*.log
