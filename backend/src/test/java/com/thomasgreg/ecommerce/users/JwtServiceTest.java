@@ -14,8 +14,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.thomasgreg.ecommerce.config.JwtConfig;
-import com.thomasgreg.ecommerce.config.JwtProperties;
+import com.thomasgreg.ecommerce.users.application.JwtConfig;
+import com.thomasgreg.ecommerce.users.application.JwtProperties;
 import com.thomasgreg.ecommerce.users.application.JwtService;
 import com.thomasgreg.ecommerce.users.domain.Role;
 import com.thomasgreg.ecommerce.users.domain.User;

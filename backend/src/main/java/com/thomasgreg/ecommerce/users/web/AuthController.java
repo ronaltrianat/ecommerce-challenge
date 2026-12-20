@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.thomasgreg.ecommerce.users.application.AuthService;
 import com.thomasgreg.ecommerce.users.application.JwtService;
+import com.thomasgreg.ecommerce.users.web.AuthDtos.ChangePasswordRequest;
 import com.thomasgreg.ecommerce.users.web.AuthDtos.LoginRequest;
 import com.thomasgreg.ecommerce.users.web.AuthDtos.RegisterRequest;
 import com.thomasgreg.ecommerce.users.web.AuthDtos.TokenResponse;
@@ -53,6 +55,13 @@ class AuthController {
 	@Operation(summary = "The authenticated user")
 	UserResponse me(@AuthenticationPrincipal Jwt jwt) {
 		return UserResponse.from(authService.currentUser(Long.parseLong(jwt.getSubject())));
+	}
+
+	@PatchMapping("/password")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Operation(summary = "Change my own password")
+	void changePassword(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ChangePasswordRequest request) {
+		authService.changePassword(Long.parseLong(jwt.getSubject()), request.currentPassword(), request.newPassword());
 	}
 
 }

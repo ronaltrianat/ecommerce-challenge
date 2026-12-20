@@ -167,9 +167,9 @@ class AuthApiIT {
 			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
 			.andExpect(jsonPath("$.code").value("forbidden"));
 
-		// The bootstrapped admin passes authorisation; the endpoint itself does not exist yet (404, not 403).
+		// The bootstrapped admin carries ROLE_ADMIN in the token and is let through.
 		mvc.perform(get("/api/v1/users").header("Authorization", "Bearer " + tokenFor("admin@test.local", "Admin-Password-123")))
-			.andExpect(status().isNotFound());
+			.andExpect(status().isOk());
 	}
 
 	@Test

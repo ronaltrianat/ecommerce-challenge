@@ -23,6 +23,10 @@ final class AuthDtos {
 	record LoginRequest(@NotBlank @Size(max = 254) String email, @NotBlank @Size(max = 128) String password) {
 	}
 
+	record ChangePasswordRequest(@NotBlank @Size(max = 128) String currentPassword,
+			@NotBlank @Size(min = 8, max = 72) String newPassword) {
+	}
+
 	record TokenResponse(String accessToken, String tokenType, long expiresIn) {
 	}
 

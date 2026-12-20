@@ -3,12 +3,16 @@ package com.thomasgreg.ecommerce.users.application;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
+
+import com.thomasgreg.ecommerce.shared.AuditEvent;
 import com.thomasgreg.ecommerce.shared.BusinessRuleException;
 import com.thomasgreg.ecommerce.shared.ConflictException;
 import com.thomasgreg.ecommerce.shared.NotFoundException;
@@ -26,21 +30,26 @@ public class AuthService {
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
 	private final Clock clock;
+	private final ApplicationEventPublisher events;
 	/** Compared against when the email is unknown, so "no such user" costs the same time as "wrong password". */
 	private final String dummyHash;
 
-	public AuthService(UserRepository users, PasswordEncoder passwordEncoder, JwtService jwtService, Clock clock) {
+	public AuthService(UserRepository users, PasswordEncoder passwordEncoder, JwtService jwtService, Clock clock,
+			ApplicationEventPublisher events) {
 		this.users = users;
 		this.passwordEncoder = passwordEncoder;
 		this.jwtService = jwtService;
 		this.clock = clock;
+		this.events = events;
 		this.dummyHash = passwordEncoder.encode("not-a-real-password");
 	}
 
 	/** Public registration always creates a CUSTOMER; ADMIN accounts are created by an admin or by bootstrap. */
 	@Transactional
 	public User register(String email, String password, String fullName) {
-		return create(email, password, fullName, Role.CUSTOMER);
+		User user = create(email, password, fullName, Role.CUSTOMER);
+		events.publishEvent(AuditEvent.of("USER_REGISTERED", "User", user.getId(), Map.of("email", user.getEmail())));
+		return user;
 	}
 
 	@Transactional
@@ -68,14 +77,32 @@ public class AuthService {
 		boolean matches = !tooLong(password) && passwordEncoder.matches(password, hash);
 		// One message for every failure: the response never reveals whether the email exists.
 		if (user == null || !matches || !user.isActive()) {
+			// Written in its own transaction: this one is about to roll back, the evidence must not.
+			events.publishEvent(AuditEvent.independent("LOGIN_FAILED", "User", user == null ? null : user.getId(),
+					Map.of("email", User.normalizeEmail(email), "reason", user == null ? "unknown_user" : !user.isActive() ? "disabled" : "bad_password"),
+					user == null ? null : user.getId(), User.normalizeEmail(email)));
 			throw new BadCredentialsException("Invalid credentials");
 		}
+		events.publishEvent(AuditEvent.independent("LOGIN_SUCCEEDED", "User", user.getId(), Map.of(), user.getId(), user.getEmail()));
 		return jwtService.issue(user);
 	}
 
 	@Transactional(readOnly = true)
 	public User currentUser(long userId) {
 		return users.findById(userId).orElseThrow(() -> new NotFoundException("user_not_found", "User not found."));
+	}
+
+	@Transactional
+	public void changePassword(long userId, String currentPassword, String newPassword) {
+		User user = users.findById(userId).orElseThrow(() -> new NotFoundException("user_not_found", "User not found."));
+		if (tooLong(newPassword)) {
+			throw new BusinessRuleException("password_too_long", "The password must be at most 72 bytes long.");
+		}
+		if (tooLong(currentPassword) || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+			throw new BusinessRuleException("wrong_password", "The current password is not correct.");
+		}
+		user.changePassword(passwordEncoder.encode(newPassword), clock.instant());
+		events.publishEvent(AuditEvent.of("PASSWORD_CHANGED", "User", userId, Map.of()));
 	}
 
 	private static boolean tooLong(String password) {

@@ -68,6 +68,22 @@ public class User {
 		return email.trim().toLowerCase(Locale.ROOT);
 	}
 
+	public void update(String fullName, Role role, Instant now) {
+		this.fullName = fullName.trim();
+		this.role = role;
+		this.updatedAt = now;
+	}
+
+	public void setStatus(UserStatus status, Instant now) {
+		this.status = status;
+		this.updatedAt = now;
+	}
+
+	public void changePassword(String newPasswordHash, Instant now) {
+		this.passwordHash = newPasswordHash;
+		this.updatedAt = now;
+	}
+
 	public boolean isActive() {
 		return status == UserStatus.ACTIVE;
 	}
@@ -98,6 +114,10 @@ public class User {
 
 	public Instant getCreatedAt() {
 		return createdAt;
+	}
+
+	public Instant getUpdatedAt() {
+		return updatedAt;
 	}
 
 }
