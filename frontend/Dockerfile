@@ -10,6 +10,10 @@ RUN npm run build
 
 # ---- Run: static files + reverse proxy of /api/ to the "api" service, as a non-root user -------------
 FROM nginxinc/nginx-unprivileged:alpine
+# Pick up OS security fixes published after the base image was built, then drop back to the unprivileged user.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
 EXPOSE 8080

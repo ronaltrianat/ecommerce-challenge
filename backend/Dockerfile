@@ -17,6 +17,8 @@ RUN javac -d /out/hc docker/HealthCheck.java
 
 # ---- runtime: JRE only, non-root ----
 FROM eclipse-temurin:25-jre
+# Apply OS security fixes newer than the base image; remove the unused Go helper (pebble) that ships with it.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* && rm -f /usr/bin/pebble
 RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /application
 # Least-changing layers first, so a code change only rebuilds the last (small) one.
