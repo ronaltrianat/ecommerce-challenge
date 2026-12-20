@@ -39,7 +39,7 @@ CREATE TABLE product (
 );
 CREATE INDEX ix_product_category ON product (category_id);
 CREATE INDEX ix_product_price    ON product (price);
-CREATE INDEX ix_product_name_trgm ON product USING gin (name gin_trgm_ops);
+CREATE INDEX ix_product_name_trgm ON product USING gin (lower(name) gin_trgm_ops);
 
 -- ------------------------------------------------------------ inventory
 CREATE TABLE inventory (
@@ -96,7 +96,7 @@ CREATE TABLE orders (
     discount_total    numeric(14,2) NOT NULL CHECK (discount_total >= 0),
     total             numeric(14,2) NOT NULL CHECK (total >= 0),
     idempotency_key   uuid          NOT NULL,
-    request_hash      char(64)      NOT NULL,
+    request_hash      varchar(64)   NOT NULL,
     version           bigint        NOT NULL DEFAULT 0,
     CONSTRAINT ux_orders_idempotency UNIQUE (customer_id, idempotency_key),
     CONSTRAINT ck_orders_total CHECK (total = subtotal - discount_total)
