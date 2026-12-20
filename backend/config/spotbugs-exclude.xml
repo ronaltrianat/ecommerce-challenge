@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Findings that are noise for this codebase, each with the reason. -->
+<FindBugsFilter>
+	<!-- JPA entities and records expose their state by design; defensive copies would break lazy collections and equality. -->
+	<Match>
+		<Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+	</Match>
+	<!-- The incoming X-Request-Id is only echoed if it matches [A-Za-z0-9._-]{1,64}; otherwise a UUID is generated.
+	     SpotBugs cannot follow that regex validation. Covered by AuthApiIT.requestIdIsEchoedWhenWellFormedAndReplacedWhenNot. -->
+	<Match>
+		<Class name="com.thomasgreg.ecommerce.shared.RequestIdFilter"/>
+		<Bug pattern="HRS_REQUEST_PARAMETER_TO_HTTP_HEADER"/>
+	</Match>
+</FindBugsFilter>

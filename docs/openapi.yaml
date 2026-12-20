@@ -1,0 +1,1710 @@
+openapi: 3.1.0
+info:
+  title: E-commerce API
+  description: "Products, inventory and orders (challenge PRT-232)."
+  version: v1
+servers:
+- url: http://localhost
+  description: Generated server url
+security:
+- bearer-jwt: []
+paths:
+  /api/v1/users/{id}:
+    get:
+      tags:
+      - Users
+      operationId: get
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+    put:
+      tags:
+      - Users
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+  /api/v1/promotions/{id}:
+    get:
+      tags:
+      - Promotions
+      operationId: get_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PromotionResponse"
+    put:
+      tags:
+      - Promotions
+      operationId: update_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromotionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PromotionResponse"
+  /api/v1/products/{id}:
+    get:
+      tags:
+      - Catalog
+      operationId: get_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProductResponse"
+    put:
+      tags:
+      - Catalog
+      operationId: update_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProductResponse"
+    delete:
+      tags:
+      - Catalog
+      summary: Deactivate a product
+      description: "Soft delete: orders keep referencing the product."
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: No Content
+  /api/v1/users:
+    get:
+      tags:
+      - Users
+      summary: Search users
+      description: "q matches email or name. sort: email, fullName, createdAt."
+      operationId: search
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ADMIN
+          - CUSTOMER
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ACTIVE
+          - DISABLED
+      - name: pageable
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/Pageable"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseUserResponse"
+    post:
+      tags:
+      - Users
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+  /api/v1/promotions:
+    get:
+      tags:
+      - Promotions
+      operationId: list
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PromotionResponse"
+    post:
+      tags:
+      - Promotions
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromotionRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PromotionResponse"
+  /api/v1/products:
+    get:
+      tags:
+      - Catalog
+      summary: Search products
+      description: "Combine any filters. Customers only see active products. sort:\
+        \ name, price, sku, createdAt."
+      operationId: search_1
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: minPrice
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: maxPrice
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: active
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: createdFrom
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: createdTo
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: pageable
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/Pageable"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseProductResponse"
+    post:
+      tags:
+      - Catalog
+      operationId: create_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProductResponse"
+  /api/v1/orders:
+    get:
+      tags:
+      - Orders
+      summary: List orders
+      description: Customers see their own; admins can filter by customerId.
+      operationId: list_1
+      parameters:
+      - name: customerId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PLACED
+          - CANCELLED
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: pageable
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/Pageable"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseOrderSummary"
+    post:
+      tags:
+      - Orders
+      summary: Place an order
+      description: "201 when created, 200 when the Idempotency-Key was already used\
+        \ (same order returned)."
+      operationId: create_3
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        description: Client-generated UUID. Repeating the same request with the same
+          key returns the original order.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OrderView"
+  /api/v1/orders/{id}/cancel:
+    post:
+      tags:
+      - Orders
+      summary: Cancel an order and return its stock
+      operationId: cancel
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OrderView"
+  /api/v1/orders/random:
+    post:
+      tags:
+      - Orders
+      summary: Place a random order ("pedido aleatorio")
+      description: The server picks 1-5 active products that are in stock. The 50%
+        discount applies only inside the promotion window.
+      operationId: createRandom
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        description: Client-generated UUID. Repeating the same request with the same
+          key returns the original order.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RandomOrderRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OrderView"
+  /api/v1/orders/quote:
+    post:
+      tags:
+      - Orders
+      summary: Price a basket without saving it
+      description: Shows the discounts that would apply now.
+      operationId: quote
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/QuoteView"
+  /api/v1/inventory/{productId}/adjustments:
+    post:
+      tags:
+      - Inventory
+      summary: Add or remove units manually
+      description: A positive or negative delta. Stock never goes below zero.
+      operationId: adjust
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdjustmentRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/StockResponse"
+  /api/v1/categories:
+    get:
+      tags:
+      - Catalog
+      operationId: categories
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryResponse"
+    post:
+      tags:
+      - Catalog
+      operationId: createCategory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CategoryResponse"
+  /api/v1/auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Create a CUSTOMER account
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+      security: []
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Exchange credentials for a Bearer token
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+      security: []
+  /api/v1/users/{id}/status:
+    patch:
+      tags:
+      - Users
+      summary: Enable or disable an account
+      description: A disabled user cannot log in. Tokens already issued stay valid
+        until they expire (short TTL).
+      operationId: setStatus
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+  /api/v1/products/{id}/active:
+    patch:
+      tags:
+      - Catalog
+      operationId: setActive
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActiveRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProductResponse"
+  /api/v1/auth/password:
+    patch:
+      tags:
+      - Auth
+      summary: Change my own password
+      operationId: changePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+  /api/v1/reports/top-products:
+    get:
+      tags:
+      - Reports
+      summary: Top best-selling products (by units)
+      description: "Cancelled orders are excluded. Optional period [from, to)."
+      operationId: topProducts
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 5
+          maximum: 50
+          minimum: 1
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopProduct"
+  /api/v1/reports/top-customers:
+    get:
+      tags:
+      - Reports
+      summary: Top frequent customers (by number of orders)
+      description: "Cancelled orders are excluded. Optional period [from, to)."
+      operationId: topCustomers
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 5
+          maximum: 50
+          minimum: 1
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopCustomer"
+  /api/v1/reports/active-products:
+    get:
+      tags:
+      - Reports
+      summary: Active products with their current stock
+      operationId: activeProducts
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActiveProduct"
+  /api/v1/promotions/active:
+    get:
+      tags:
+      - Promotions
+      summary: The promotion in force right now
+      description: 204 when there is none. Lets the UI show the current rules.
+      operationId: active
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PromotionTerms"
+  /api/v1/orders/{id}:
+    get:
+      tags:
+      - Orders
+      operationId: get_3
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/OrderView"
+  /api/v1/inventory:
+    get:
+      tags:
+      - Inventory
+      summary: "Stock per product, lowest first"
+      description: lowStock=true keeps products at or under the threshold.
+      operationId: list_2
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: lowStock
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: threshold
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 5
+          minimum: 0
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseStockRow"
+  /api/v1/inventory/{productId}:
+    get:
+      tags:
+      - Inventory
+      operationId: get_4
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/StockRow"
+  /api/v1/inventory/{productId}/movements:
+    get:
+      tags:
+      - Inventory
+      summary: "Kardex: every stock change of the product, newest first"
+      operationId: movements
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseMovementRow"
+  /api/v1/auth/me:
+    get:
+      tags:
+      - Auth
+      summary: The authenticated user
+      operationId: me
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+  /api/v1/audit-logs:
+    get:
+      tags:
+      - Audit
+      summary: Search the audit trail (newest first). The trail is append-only.
+      operationId: search_2
+      parameters:
+      - name: actorId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: entityType
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: entityId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseAuditEntry"
+components:
+  schemas:
+    UpdateUserRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          maxLength: 120
+          minLength: 0
+        role:
+          type: string
+          enum:
+          - ADMIN
+          - CUSTOMER
+      required:
+      - fullName
+      - role
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        email:
+          type: string
+        fullName:
+          type: string
+        role:
+          type: string
+          enum:
+          - ADMIN
+          - CUSTOMER
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - DISABLED
+    PromotionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        basePct:
+          type: number
+          maximum: 100
+          minimum: 0
+        randomPct:
+          type: number
+          maximum: 100
+          minimum: 0
+        frequentBonusPct:
+          type: number
+          maximum: 100
+          minimum: 0
+        frequentMinOrders:
+          type: integer
+          format: int32
+          minimum: 1
+        frequentWindowDays:
+          type: integer
+          format: int32
+          minimum: 1
+        active:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+      required:
+      - active
+      - basePct
+      - endsAt
+      - frequentBonusPct
+      - frequentMinOrders
+      - frequentWindowDays
+      - name
+      - randomPct
+      - startsAt
+    PromotionResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        basePct:
+          type: number
+        randomPct:
+          type: number
+        frequentBonusPct:
+          type: number
+        frequentMinOrders:
+          type: integer
+          format: int32
+        frequentWindowDays:
+          type: integer
+          format: int32
+        active:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+        inForceNow:
+          type: boolean
+    UpdateProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+          minLength: 0
+        description:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        categoryId:
+          type: integer
+          format: int64
+        price:
+          type: number
+          minimum: 0.00
+        version:
+          type: integer
+          format: int64
+      required:
+      - name
+      - price
+      - version
+    ProductResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        sku:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        categoryId:
+          type: integer
+          format: int64
+        categoryName:
+          type: string
+        price:
+          type: number
+        active:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CreateUserRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          maxLength: 72
+          minLength: 8
+        fullName:
+          type: string
+          maxLength: 120
+          minLength: 0
+        role:
+          type: string
+          enum:
+          - ADMIN
+          - CUSTOMER
+      required:
+      - email
+      - fullName
+      - password
+      - role
+    CreateProductRequest:
+      type: object
+      properties:
+        sku:
+          type: string
+          maxLength: 40
+          minLength: 0
+          pattern: "[A-Za-z0-9._-]+"
+        name:
+          type: string
+          maxLength: 160
+          minLength: 0
+        description:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        categoryId:
+          type: integer
+          format: int64
+        price:
+          type: number
+          minimum: 0.00
+        active:
+          type: boolean
+        initialStock:
+          type: integer
+          format: int32
+          minimum: 0
+      required:
+      - name
+      - price
+      - sku
+    CreateOrderRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineRequest"
+          maxItems: 50
+          minItems: 0
+      required:
+      - items
+    LineRequest:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          format: int32
+          maximum: 1000
+          minimum: 1
+      required:
+      - productId
+      - quantity
+    DiscountView:
+      type: object
+      properties:
+        ruleCode:
+          type: string
+        percent:
+          type: number
+        amount:
+          type: number
+    ItemView:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        sku:
+          type: string
+        name:
+          type: string
+        unitPrice:
+          type: number
+        quantity:
+          type: integer
+          format: int32
+        lineSubtotal:
+          type: number
+    OrderView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        customerId:
+          type: integer
+          format: int64
+        status:
+          type: string
+        type:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        promotionId:
+          type: integer
+          format: int64
+        frequentCustomer:
+          type: boolean
+        subtotal:
+          type: number
+        discountTotal:
+          type: number
+        total:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemView"
+        discounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiscountView"
+        version:
+          type: integer
+          format: int64
+    RandomOrderRequest:
+      type: object
+      properties:
+        itemCount:
+          type: integer
+          format: int32
+          maximum: 5
+          minimum: 1
+    AppliedDiscount:
+      type: object
+      properties:
+        ruleCode:
+          type: string
+        percent:
+          type: number
+        amount:
+          type: number
+    PricingResult:
+      type: object
+      properties:
+        subtotal:
+          type: number
+        discountTotal:
+          type: number
+        total:
+          type: number
+        effectivePercent:
+          type: number
+        promotionId:
+          type: integer
+          format: int64
+        frequentCustomer:
+          type: boolean
+        discounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/AppliedDiscount"
+    QuoteView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemView"
+        pricing:
+          $ref: "#/components/schemas/PricingResult"
+    AdjustmentRequest:
+      type: object
+      properties:
+        delta:
+          type: integer
+          format: int32
+          maximum: 1000000
+          minimum: -1000000
+        note:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - delta
+    StockResponse:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        quantityOnHand:
+          type: integer
+          format: int32
+    CategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 0
+      required:
+      - name
+    CategoryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          maxLength: 72
+          minLength: 8
+        fullName:
+          type: string
+          maxLength: 120
+          minLength: 0
+      required:
+      - email
+      - fullName
+      - password
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          maxLength: 128
+          minLength: 0
+      required:
+      - email
+      - password
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+    StatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - DISABLED
+      required:
+      - status
+    ActiveRequest:
+      type: object
+      properties:
+        active:
+          type: boolean
+      required:
+      - active
+    ChangePasswordRequest:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          maxLength: 128
+          minLength: 0
+        newPassword:
+          type: string
+          maxLength: 72
+          minLength: 8
+      required:
+      - currentPassword
+      - newPassword
+    Pageable:
+      type: object
+      properties:
+        page:
+          type: integer
+          format: int32
+          minimum: 0
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+        sort:
+          type: array
+          items:
+            type: string
+    PageResponseUserResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    TopProduct:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        sku:
+          type: string
+        name:
+          type: string
+        unitsSold:
+          type: integer
+          format: int64
+        grossRevenue:
+          type: number
+    TopCustomer:
+      type: object
+      properties:
+        customerId:
+          type: integer
+          format: int64
+        fullName:
+          type: string
+        email:
+          type: string
+        orders:
+          type: integer
+          format: int64
+        totalSpent:
+          type: number
+    ActiveProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        sku:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        stock:
+          type: integer
+          format: int32
+    PromotionTerms:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        basePct:
+          type: number
+        randomPct:
+          type: number
+        frequentBonusPct:
+          type: number
+        frequentMinOrders:
+          type: integer
+          format: int32
+        frequentWindowDays:
+          type: integer
+          format: int32
+    PageResponseProductResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    OrderSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        customerId:
+          type: integer
+          format: int64
+        status:
+          type: string
+        type:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        subtotal:
+          type: number
+        discountTotal:
+          type: number
+        total:
+          type: number
+    PageResponseOrderSummary:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderSummary"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PageResponseStockRow:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/StockRow"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    StockRow:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        sku:
+          type: string
+        name:
+          type: string
+        active:
+          type: boolean
+        quantityOnHand:
+          type: integer
+          format: int32
+        updatedAt:
+          type: string
+          format: date-time
+    MovementRow:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        delta:
+          type: integer
+          format: int32
+        reason:
+          type: string
+        orderId:
+          type: integer
+          format: int64
+        actorId:
+          type: integer
+          format: int64
+        resultingQty:
+          type: integer
+          format: int32
+        createdAt:
+          type: string
+          format: date-time
+    PageResponseMovementRow:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/MovementRow"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    AuditEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        occurredAt:
+          type: string
+          format: date-time
+        actorId:
+          type: integer
+          format: int64
+        actorName:
+          type: string
+        action:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: string
+        details:
+          $ref: "#/components/schemas/JsonNode"
+        requestId:
+          type: string
+    JsonNode: {}
+    PageResponseAuditEntry:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEntry"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+  securitySchemes:
+    bearer-jwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
