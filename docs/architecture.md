@@ -42,31 +42,32 @@ Monolito modular, empaquetado por funcionalidad. Cada módulo se divide en `api`
 
 ```mermaid
 flowchart TB
-    subgraph web_layer["Entrada HTTP"]
-        sec["config: Security · OpenAPI · Clock"]
-        err["shared: ProblemDetail · RequestId · paginación"]
-    end
-    users["users<br/>login · registro · gestión"]
-    catalog["catalog<br/>productos · búsqueda"]
-    inventory["inventory<br/>stock atómico · kardex"]
-    promotions["promotions<br/>promoción + motor de descuentos (puro)"]
-    orders["orders<br/>crear · aleatorio · cotizar · cancelar"]
-    reporting["reporting<br/>3 reportes (SQL)"]
-    audit["audit<br/>bitácora append-only"]
+    orders["<b>orders</b><br/>crear · aleatorio · cotizar · cancelar"]
+    inventory["<b>inventory</b><br/>stock atómico · kardex"]
+    promotions["<b>promotions</b><br/>promoción + motor de descuentos (puro)"]
+    catalog["<b>catalog</b><br/>productos · búsqueda"]
+    users["<b>users</b><br/>login · registro · gestión"]
+    bus(["AuditEvent<br/>(evento de aplicación)"])
+    audit["<b>audit</b><br/>bitácora append-only"]
+    reporting["<b>reporting</b><br/>3 reportes (SQL)"]
+    db[("PostgreSQL")]
 
-    orders -->|ProductLookup| catalog
-    orders -->|StockReservation| inventory
-    orders -->|PricingService| promotions
-    inventory -->|ProductCreated (evento)| catalog
-    users -. AuditEvent .-> audit
-    catalog -. AuditEvent .-> audit
-    orders -. AuditEvent .-> audit
-    promotions -. AuditEvent .-> audit
-    inventory -. AuditEvent .-> audit
-    reporting -.->|lee tablas por SQL| db[("PostgreSQL")]
+    orders -->|"ProductLookup"| catalog
+    orders -->|"StockReservation"| inventory
+    orders -->|"PricingService"| promotions
+    inventory -->|"escucha ProductCreated"| catalog
+
+    users -.-> bus
+    catalog -.-> bus
+    inventory -.-> bus
+    promotions -.-> bus
+    orders -.-> bus
+    bus -.->|"BEFORE_COMMIT"| audit
+
+    reporting -.->|"lee tablas por SQL"| db
 ```
 
-Flechas continuas = dependencia de compilación hacia el paquete `api` del otro módulo. Flechas punteadas = eventos o lectura. Las reglas se verifican automáticamente en `ArchitectureTest` (ArchUnit): sin ciclos entre módulos, acceso entre módulos solo vía `..api..`, `@Transactional` solo en `application`, `promotions.domain.pricing` sin Spring, JPA ni `Clock`.
+Flechas continuas = dependencia de compilación hacia el paquete `api` del otro módulo. Flechas punteadas = eventos o lectura directa. Todos los módulos que cambian datos publican un `AuditEvent`; `audit` lo escribe en la misma transacción. Los componentes transversales (`config`: seguridad, OpenAPI y reloj; `shared`: `ProblemDetail`, `RequestId`, paginación) los usan todos y no se dibujan para no ensuciar el diagrama. Las reglas se verifican automáticamente en `ArchitectureTest` (ArchUnit): sin ciclos entre módulos, acceso entre módulos solo vía `..api..`, `@Transactional` solo en `application`, `promotions.domain.pricing` sin Spring, JPA ni `Clock`.
 
 ## 4. Crear una orden (el flujo crítico)
 
@@ -81,15 +82,15 @@ sequenceDiagram
     participant DB as PostgreSQL
     C->>OC: POST /orders (Idempotency-Key)
     OC->>OP: place(command)
-    OP->>OP: ¿misma clave ya usada? → reproducir (200) o 422 si el contenido difiere
+    Note over OC,OP: ¿Idempotency-Key ya usada? Misma petición → se devuelve la orden original (200).<br/>Otra petición distinta con la misma clave → 422.
     OP->>PS: price(subtotal, tipo, cliente, now)
     PS-->>OP: descuentos (10 / 50 / +5) y total
     OP->>DB: INSERT orders, order_item, order_discount
     OP->>IS: reserve(líneas ordenadas por productId)
     IS->>DB: UPDATE inventory SET qty = qty - n WHERE product_id = ? AND qty >= n
-    alt 0 filas
+    alt el UPDATE afecta 0 filas (sin stock)
         IS-->>OP: InsufficientStockException → rollback de todo (409)
-    else
+    else hay stock
         IS->>DB: INSERT inventory_movement (kardex)
     end
     OP->>DB: AuditEvent (BEFORE_COMMIT, misma transacción)
