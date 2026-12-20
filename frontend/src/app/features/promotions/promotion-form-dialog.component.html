@@ -1,0 +1,73 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Editar promoción' : 'Nueva promoción' }}</h2>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    <app-form-error [problem]="problem()" (reload)="reload()" />
+    <div class="form-grid">
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="name" maxlength="120" />
+        <mat-error>{{ message(form.controls.name) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Inicio</mat-label>
+        <input matInput type="datetime-local" formControlName="startsAt" />
+        <mat-error>{{ message(form.controls.startsAt) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Fin</mat-label>
+        <input matInput type="datetime-local" formControlName="endsAt" />
+        <mat-error>{{ message(form.controls.endsAt) }}</mat-error>
+        @if (form.hasError('windowOrder') && form.controls.endsAt.touched) {
+          <mat-hint class="invalid">La fecha de fin debe ser posterior a la de inicio.</mat-hint>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Descuento base</mat-label>
+        <input matInput type="number" min="0" max="100" step="0.01" formControlName="basePct" />
+        <span matTextSuffix>%</span>
+        <mat-error>{{ message(form.controls.basePct) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Descuento pedido aleatorio</mat-label>
+        <input matInput type="number" min="0" max="100" step="0.01" formControlName="randomPct" />
+        <span matTextSuffix>%</span>
+        <mat-hint>Reemplaza al base (no se suman)</mat-hint>
+        <mat-error>{{ message(form.controls.randomPct) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Bono cliente frecuente</mat-label>
+        <input
+          matInput
+          type="number"
+          min="0"
+          max="100"
+          step="0.01"
+          formControlName="frequentBonusPct"
+        />
+        <span matTextSuffix>pts</span>
+        <mat-hint>Se suma al descuento</mat-hint>
+        <mat-error>{{ message(form.controls.frequentBonusPct) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Pedidos mínimos (frecuente)</mat-label>
+        <input matInput type="number" min="1" step="1" formControlName="frequentMinOrders" />
+        <mat-error>{{ message(form.controls.frequentMinOrders) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Ventana (días)</mat-label>
+        <input matInput type="number" min="1" step="1" formControlName="frequentWindowDays" />
+        <mat-error>{{ message(form.controls.frequentWindowDays) }}</mat-error>
+      </mat-form-field>
+      <mat-checkbox formControlName="active" class="full">Promoción activa</mat-checkbox>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="submitting() || reloading()">
+      @if (submitting()) {
+        <mat-spinner diameter="18" aria-label="Guardando" />
+      }
+      Guardar
+    </button>
+  </mat-dialog-actions>
+</form>

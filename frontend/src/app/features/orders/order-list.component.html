@@ -1,0 +1,117 @@
+<div class="page">
+  <app-page-header
+    [title]="isAdmin() ? 'Pedidos' : 'Mis pedidos'"
+    subtitle="Historial con subtotal, descuento y total."
+  >
+    <a mat-stroked-button routerLink="/pedidos/aleatorio"
+      ><mat-icon>casino</mat-icon> Pedido aleatorio</a
+    >
+    @if (!isAdmin()) {
+      <a mat-flat-button routerLink="/pedidos/nuevo"><mat-icon>add</mat-icon> Nuevo pedido</a>
+    }
+  </app-page-header>
+
+  <app-promotion-banner />
+
+  <form
+    class="filters"
+    [formGroup]="form"
+    role="search"
+    aria-label="Filtros de pedidos"
+    (submit)="$event.preventDefault()"
+  >
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Estado</mat-label>
+      <mat-select formControlName="status">
+        <mat-option [value]="null">Todos</mat-option>
+        <mat-option value="PLACED">Realizado</mat-option>
+        <mat-option value="CANCELLED">Cancelado</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Desde</mat-label>
+      <input matInput type="date" formControlName="from" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Hasta</mat-label>
+      <input matInput type="date" formControlName="to" />
+    </mat-form-field>
+    @if (isAdmin()) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>ID de cliente</mat-label>
+        <input matInput type="number" min="1" step="1" formControlName="customerId" />
+      </mat-form-field>
+    }
+    <button mat-button type="button" (click)="clearFilters()">Limpiar filtros</button>
+  </form>
+
+  <app-data-state
+    [loading]="orders.isLoading()"
+    [error]="error()"
+    [empty]="rows().length === 0"
+    emptyTitle="Aún no hay pedidos"
+    emptyMessage="Cuando se registren pedidos aparecerán aquí."
+    emptyIcon="receipt_long"
+    (retry)="orders.reload()"
+  >
+    <div class="table-wrap">
+      <table
+        mat-table
+        matSort
+        [dataSource]="rows()"
+        aria-label="Pedidos"
+        [matSortActive]="query.sort()?.active ?? ''"
+        [matSortDirection]="query.sort()?.direction ?? ''"
+        (matSortChange)="query.onSort($event)"
+      >
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>Pedido</th>
+          <td mat-cell *matCellDef="let row">
+            <a [routerLink]="['/pedidos', row.id]">#{{ row.id }}</a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</th>
+          <td mat-cell *matCellDef="let row">{{ formatDateTime(row.createdAt) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="customerId">
+          <th mat-header-cell *matHeaderCellDef>Cliente</th>
+          <td mat-cell *matCellDef="let row">{{ row.customerId }}</td>
+        </ng-container>
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let row"><app-status-chip [value]="row.type" /></td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let row"><app-status-chip [value]="row.status" /></td>
+        </ng-container>
+        <ng-container matColumnDef="subtotal">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Subtotal</th>
+          <td mat-cell *matCellDef="let row" class="numeric">{{ formatMoney(row.subtotal) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="discountTotal">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Descuento</th>
+          <td mat-cell *matCellDef="let row" class="numeric">
+            {{ formatMoney(row.discountTotal) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="numeric">Total</th>
+          <td mat-cell *matCellDef="let row" class="numeric">{{ formatMoney(row.total) }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+      </table>
+      <mat-paginator
+        [length]="total()"
+        [pageIndex]="query.page()"
+        [pageSize]="query.size()"
+        [pageSizeOptions]="pageSizeOptions"
+        showFirstLastButtons
+        aria-label="Paginación de pedidos"
+        (page)="query.onPage($event)"
+      />
+    </div>
+  </app-data-state>
+</div>

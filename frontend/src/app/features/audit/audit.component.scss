@@ -1,0 +1,21 @@
+tr.detail-row {
+  height: 0;
+}
+
+.detail-cell {
+  padding: 0;
+  border-bottom-width: 0;
+}
+
+.detail {
+  padding: 8px 16px 16px 56px;
+}
+
+tr.expanded td {
+  border-bottom-width: 0;
+}
+
+.request {
+  margin: 8px 0 0;
+  font: var(--mat-sys-body-small);
+}

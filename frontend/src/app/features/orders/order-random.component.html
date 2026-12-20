@@ -1,0 +1,49 @@
+<div class="page">
+  <app-page-header title="Pedido aleatorio" subtitle="Deja que la tienda arme el pedido por ti.">
+    <a mat-stroked-button routerLink="/pedidos"><mat-icon>arrow_back</mat-icon> Volver a pedidos</a>
+  </app-page-header>
+
+  <app-promotion-banner />
+
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <p>
+        El sistema elige entre 1 y 5 productos con stock, con cantidades de 1 a 3 unidades cada uno,
+        y crea el pedido de inmediato.
+      </p>
+      <ul>
+        <li>
+          Dentro de la ventana de la promoción, el pedido aleatorio recibe el descuento aleatorio
+          <strong>en lugar del</strong> descuento base (no se acumulan).
+        </li>
+        <li>Si eres cliente frecuente se suman los puntos adicionales.</li>
+        <li>Fuera de la ventana de la promoción no hay descuento.</li>
+      </ul>
+      <div class="options">
+        <span id="count-label">¿Cuántos productos distintos?</span>
+        <mat-button-toggle-group
+          aria-labelledby="count-label"
+          [value]="itemCount()"
+          (change)="select($event.value)"
+          hideSingleSelectionIndicator
+        >
+          @for (n of options; track n) {
+            <mat-button-toggle [value]="n">{{ n }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+      </div>
+      <div class="options">
+        <button mat-flat-button type="button" [disabled]="submitting()" (click)="submit()">
+          @if (submitting()) {
+            <mat-spinner diameter="18" aria-label="Generando pedido" />
+          } @else {
+            <mat-icon>casino</mat-icon>
+          }
+          Generar pedido aleatorio
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <app-form-error [problem]="problem()" />
+</div>

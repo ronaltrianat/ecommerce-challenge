@@ -1,0 +1,76 @@
+<mat-toolbar color="primary" class="toolbar">
+  @if (isHandset()) {
+    <button
+      mat-icon-button
+      type="button"
+      aria-label="Abrir menú de navegación"
+      (click)="drawer.toggle()"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+  }
+  <a class="brand" routerLink="/">Tienda</a>
+  <span class="spacer"></span>
+  <button
+    mat-button
+    type="button"
+    class="user"
+    [matMenuTriggerFor]="userMenu"
+    aria-label="Menú de usuario"
+  >
+    <mat-icon>account_circle</mat-icon>
+    @if (!isHandset()) {
+      <span>{{ displayName() }}</span>
+    }
+    <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+  </button>
+  <mat-menu #userMenu="matMenu" xPosition="before">
+    <div class="menu-header" role="presentation">
+      <strong>{{ displayName() }}</strong>
+      <span class="muted">{{ auth.email() }} · {{ roleLabel() }}</span>
+    </div>
+    <button mat-menu-item type="button" (click)="changePassword()">
+      <mat-icon>lock_reset</mat-icon>
+      <span>Cambiar mi contraseña</span>
+    </button>
+    <button mat-menu-item type="button" (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Cerrar sesión</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>
+
+<mat-sidenav-container class="container">
+  <mat-sidenav
+    #drawer
+    class="sidenav"
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="!isHandset()"
+    [fixedInViewport]="isHandset()"
+    [fixedTopGap]="isHandset() ? 56 : 0"
+  >
+    <nav aria-label="Navegación principal">
+      <ul class="nav">
+        @for (item of navItems(); track item.label) {
+          <li>
+            <a
+              class="nav-link"
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: item.path === '/pedidos' }"
+              ariaCurrentWhenActive="page"
+            >
+              <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </mat-sidenav>
+  <mat-sidenav-content class="content">
+    <main #main tabindex="-1">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

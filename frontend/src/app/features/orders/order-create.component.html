@@ -1,0 +1,131 @@
+<div class="page">
+  <app-page-header
+    title="Nuevo pedido"
+    subtitle="Agrega productos, revisa el precio con descuentos y confirma."
+  >
+    <a mat-stroked-button routerLink="/productos"><mat-icon>storefront</mat-icon> Ver catálogo</a>
+  </app-page-header>
+
+  <app-promotion-banner />
+
+  <mat-form-field appearance="outline" class="picker" subscriptSizing="dynamic">
+    <mat-label>Buscar producto para agregar</mat-label>
+    <input matInput [formControl]="search" [matAutocomplete]="auto" autocomplete="off" />
+    <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+    <mat-hint>Escribe el nombre o SKU y elige un resultado</mat-hint>
+    <mat-autocomplete
+      #auto="matAutocomplete"
+      [displayWith]="productLabel"
+      autoActiveFirstOption
+      (optionSelected)="pick($event)"
+    >
+      @for (product of suggestions(); track product.id) {
+        <mat-option [value]="product">
+          <span>{{ product.name }}</span>
+          <small class="muted"> · {{ product.sku }} · {{ formatMoney(product.price) }}</small>
+        </mat-option>
+      } @empty {
+        <mat-option disabled>Sin resultados</mat-option>
+      }
+    </mat-autocomplete>
+  </mat-form-field>
+
+  @if (basket.isEmpty()) {
+    <app-empty-state
+      icon="shopping_cart"
+      title="Tu pedido está vacío"
+      message="Busca un producto arriba o elígelo desde el catálogo."
+    >
+      <a mat-stroked-button routerLink="/pedidos/aleatorio"
+        ><mat-icon>casino</mat-icon> Probar un pedido aleatorio</a
+      >
+    </app-empty-state>
+  } @else {
+    <div class="table-wrap">
+      <table mat-table [dataSource]="basket.lines()" aria-label="Productos del pedido">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Producto</th>
+          <td mat-cell *matCellDef="let line">
+            {{ line.name }}<br /><small class="muted">{{ line.sku }}</small>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="unitPrice">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Precio</th>
+          <td mat-cell *matCellDef="let line" class="numeric">{{ formatMoney(line.unitPrice) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Cantidad</th>
+          <td mat-cell *matCellDef="let line" class="numeric">
+            <input
+              class="qty"
+              type="number"
+              [min]="minQuantity"
+              [max]="maxQuantity"
+              step="1"
+              [value]="line.quantity"
+              [attr.aria-label]="'Cantidad de ' + line.name"
+              (change)="changeQuantity(line.productId, $event)"
+            />
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="lineSubtotal">
+          <th mat-header-cell *matHeaderCellDef class="numeric">Subtotal</th>
+          <td mat-cell *matCellDef="let line" class="numeric">
+            {{ formatMoney(line.unitPrice * line.quantity) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Acciones</span></th>
+          <td mat-cell *matCellDef="let line" class="actions">
+            <div class="row-actions">
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'Quitar ' + line.name"
+                (click)="basket.remove(line.productId)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+
+    <section class="summary" aria-label="Resumen y confirmación">
+      <app-data-state
+        [loading]="quote.isLoading()"
+        [error]="quoteError()"
+        [empty]="!quoteView()"
+        emptyTitle="Calculando precio"
+        (retry)="quote.reload()"
+      >
+        @if (quoteView(); as q) {
+          <app-order-breakdown
+            [subtotal]="q.pricing.subtotal"
+            [discounts]="q.pricing.discounts"
+            [total]="q.pricing.total"
+          />
+          <p class="muted note">
+            Precio estimado con las reglas vigentes ahora; el total final se calcula al confirmar.
+          </p>
+        }
+      </app-data-state>
+      <app-form-error [problem]="submitProblem()" [message]="submitMessage()" />
+      <button
+        mat-flat-button
+        type="button"
+        class="confirm"
+        [disabled]="submitting()"
+        (click)="submit()"
+      >
+        @if (submitting()) {
+          <mat-spinner diameter="18" aria-label="Enviando pedido" />
+        }
+        Confirmar pedido
+      </button>
+    </section>
+  }
+</div>

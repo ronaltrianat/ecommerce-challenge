@@ -1,0 +1,137 @@
+<div class="page">
+  <app-page-header
+    title="Auditoría"
+    subtitle="Registro de acciones, solo lectura. Expande una fila para ver los detalles."
+  />
+
+  <form
+    class="filters"
+    [formGroup]="form"
+    role="search"
+    aria-label="Filtros de auditoría"
+    (submit)="$event.preventDefault()"
+  >
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Acción</mat-label>
+      <mat-select formControlName="action">
+        <mat-option value="">Todas</mat-option>
+        @for (action of actions; track action.code) {
+          <mat-option [value]="action.code">{{ action.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Entidad</mat-label>
+      <mat-select formControlName="entityType">
+        <mat-option value="">Todas</mat-option>
+        @for (type of entityTypes; track type) {
+          <mat-option [value]="type">{{ type }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>ID de la entidad</mat-label>
+      <input matInput formControlName="entityId" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>ID del actor</mat-label>
+      <input matInput type="number" min="1" step="1" formControlName="actorId" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Desde</mat-label>
+      <input matInput type="date" formControlName="from" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Hasta</mat-label>
+      <input matInput type="date" formControlName="to" />
+    </mat-form-field>
+    <button mat-button type="button" (click)="clearFilters()">Limpiar filtros</button>
+  </form>
+
+  <app-data-state
+    [loading]="entries.isLoading()"
+    [error]="error()"
+    [empty]="rows().length === 0"
+    emptyTitle="No hay registros de auditoría"
+    emptyMessage="Prueba con otros filtros."
+    emptyIcon="fact_check"
+    (retry)="entries.reload()"
+  >
+    <div class="table-wrap">
+      <table
+        mat-table
+        multiTemplateDataRows
+        [dataSource]="rows()"
+        aria-label="Registro de auditoría"
+      >
+        <ng-container matColumnDef="expand">
+          <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Detalles</span></th>
+          <td mat-cell *matCellDef="let row">
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="expandedId() === row.id ? 'Ocultar detalles' : 'Ver detalles'"
+              [attr.aria-expanded]="expandedId() === row.id"
+              (click)="toggle(row)"
+            >
+              <mat-icon>{{ expandedId() === row.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="occurredAt">
+          <th mat-header-cell *matHeaderCellDef>Fecha</th>
+          <td mat-cell *matCellDef="let row">{{ formatDateTime(row.occurredAt) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actorName">
+          <th mat-header-cell *matHeaderCellDef>Actor</th>
+          <td mat-cell *matCellDef="let row">{{ row.actorName ?? 'Sistema' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Acción</th>
+          <td mat-cell *matCellDef="let row">{{ actionLabel(row.action) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="entityType">
+          <th mat-header-cell *matHeaderCellDef>Entidad</th>
+          <td mat-cell *matCellDef="let row">{{ row.entityType }}</td>
+        </ng-container>
+        <ng-container matColumnDef="entityId">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let row">{{ row.entityId ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="detail">
+          <td mat-cell *matCellDef="let row" [attr.colspan]="columns.length" class="detail-cell">
+            @if (expandedId() === row.id) {
+              <div class="detail">
+                <app-audit-details [details]="row.details" />
+                @if (row.requestId) {
+                  <p class="muted request">Request ID: {{ row.requestId }}</p>
+                }
+              </div>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: columns"
+          [class.expanded]="expandedId() === row.id"
+        ></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: ['detail']"
+          class="detail-row"
+          [hidden]="expandedId() !== row.id"
+        ></tr>
+      </table>
+      <mat-paginator
+        [length]="total()"
+        [pageIndex]="query.page()"
+        [pageSize]="query.size()"
+        [pageSizeOptions]="pageSizeOptions"
+        showFirstLastButtons
+        aria-label="Paginación de auditoría"
+        (page)="query.onPage($event)"
+      />
+    </div>
+  </app-data-state>
+</div>

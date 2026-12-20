@@ -1,0 +1,79 @@
+<div class="page">
+  <app-page-header [title]="current()?.name ?? 'Detalle del producto'">
+    <a mat-stroked-button routerLink="/productos"
+      ><mat-icon>arrow_back</mat-icon> Volver al catálogo</a
+    >
+    @if (isAdmin() && current(); as product) {
+      <button mat-flat-button type="button" (click)="edit(product)">
+        <mat-icon>edit</mat-icon> Editar
+      </button>
+    }
+  </app-page-header>
+
+  <app-data-state
+    [loading]="product.isLoading()"
+    [error]="error()"
+    [empty]="!current()"
+    emptyTitle="Producto no encontrado"
+    (retry)="product.reload()"
+  >
+    @if (current(); as p) {
+      <mat-card appearance="outlined">
+        <mat-card-content>
+          <dl class="grid">
+            <div>
+              <dt>SKU</dt>
+              <dd>{{ p.sku }}</dd>
+            </div>
+            <div>
+              <dt>Precio</dt>
+              <dd>{{ formatMoney(p.price) }}</dd>
+            </div>
+            <div>
+              <dt>Categoría</dt>
+              <dd>{{ p.categoryName ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt>Estado</dt>
+              <dd>
+                <span class="chip" [class.ok]="p.active" [class.bad]="!p.active">{{
+                  p.active ? 'Activo' : 'Inactivo'
+                }}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Creado</dt>
+              <dd>{{ formatDateTime(p.createdAt) }}</dd>
+            </div>
+            <div>
+              <dt>Actualizado</dt>
+              <dd>{{ formatDateTime(p.updatedAt) }}</dd>
+            </div>
+          </dl>
+          @if (p.description) {
+            <p class="description">{{ p.description }}</p>
+          }
+          @if (!isAdmin() && p.active) {
+            <div class="buy">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Cantidad</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  [min]="minQuantity"
+                  [max]="maxQuantity"
+                  step="1"
+                  [ngModel]="quantity()"
+                  (ngModelChange)="quantity.set($event)"
+                />
+              </mat-form-field>
+              <button mat-flat-button type="button" (click)="add(p)">
+                <mat-icon>add_shopping_cart</mat-icon> Agregar al pedido
+              </button>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+  </app-data-state>
+</div>
