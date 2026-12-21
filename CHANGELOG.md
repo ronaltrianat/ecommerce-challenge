@@ -5,9 +5,11 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado 
 > Las versiones `0.x` y `1.0.0` se etiquetaron **después** de construir el sistema, sobre los commits donde cada hito quedó completo; sus fechas son las del día de la entrega.
 
 ## [Sin publicar]
+
+## [1.0.2] — 2026-12-21
 ### Añadido
 - Video de demostración enlazado en el README (https://youtu.be/4jq3Kp-SFyM).
-- `docs/video-guion.md`: textos en pantalla y narración por escena.
+- `.gitignore`: ignora el video local, los reportes de pruebas, las claves y las variantes de `.env` (se mantiene `.env.example`).
 
 ### Corregido
 - `docker-compose.yml`: la base de datos se reinicia sola tras reiniciar el equipo (`restart: unless-stopped`).
@@ -62,7 +64,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado 
 - Esqueleto Spring Boot 4.1 / Java 25 con Flyway y Testcontainers; esquema V1 con restricciones de integridad.
 - Autenticación JWT (registro, login), BCrypt y errores `ProblemDetail`.
 
-[Sin publicar]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v1.0.1...HEAD
+[Sin publicar]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v0.4.0...v0.9.0
