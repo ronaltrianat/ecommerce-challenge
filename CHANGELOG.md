@@ -5,6 +5,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado 
 > Las versiones `0.x` y `1.0.0` se etiquetaron **después** de construir el sistema, sobre los commits donde cada hito quedó completo; sus fechas son las del día de la entrega.
 
 ## [Sin publicar]
+
+## [1.0.3] — 2026-12-21
 ### Corregido
 - Login: más logins simultáneos que conexiones en el pool (10) bloqueaban todo el API durante 30 s y devolvían 500. El login ya no retiene una conexión mientras la auditoría pide otra.
 - Web: con un `WEB_PORT` distinto de 4200, el login y las demás escrituras respondían 403. nginx conserva ahora el puerto en la cabecera `Host`; el job e2e de CI usa otro puerto para comprobarlo.
@@ -69,7 +71,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado 
 - Esqueleto Spring Boot 4.1 / Java 25 con Flyway y Testcontainers; esquema V1 con restricciones de integridad.
 - Autenticación JWT (registro, login), BCrypt y errores `ProblemDetail`.
 
-[Sin publicar]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v1.0.2...HEAD
+[Sin publicar]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ronaltrianat/ecommerce-challenge/compare/v0.9.0...v1.0.0
