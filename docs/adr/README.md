@@ -12,6 +12,7 @@ Formato MADR simplificado: contexto → decisión → consecuencias. Una decisi�
 | ¿Qué pasa si el cliente reintenta una compra? | `Idempotency-Key`: devuelve la orden original, no duplica | [0008](0008-versionado-api-y-errores.md) |
 | ¿Qué se audita y cómo se garantiza? | Todo cambio, en la misma transacción; tabla append-only | [0004](0004-auditoria-por-eventos.md) |
 | ¿Por qué no H2 en las pruebas? | El esquema usa funciones propias de PostgreSQL que hay que probar de verdad | [0007](0007-postgresql-flyway-testcontainers.md) |
+| ¿Cómo se desplegaría en AWS? | ECS Fargate + RDS + CloudFront; la auditoría y el pedido siguen síncronos (propuesta) | [0015](0015-despliegue-en-aws.md) |
 
 ## Índice completo
 
@@ -33,3 +34,4 @@ Un ADR que cambia se **reemplaza** con otro nuevo; no se reescribe el anterior.
 | [0012](0012-sin-lombok-ni-mapstruct.md) | Sin Lombok ni MapStruct |
 | [0013](0013-ci-cd-y-contenedores.md) | CI/CD y contenerización |
 | [0014](0014-estrategia-de-pruebas.md) | Estrategia de pruebas |
+| [0015](0015-despliegue-en-aws.md) | Despliegue en AWS (propuesta) |

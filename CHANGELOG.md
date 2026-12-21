@@ -5,6 +5,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado 
 > Las versiones `0.x` y `1.0.0` se etiquetaron **después** de construir el sistema, sobre los commits donde cada hito quedó completo; sus fechas son las del día de la entrega.
 
 ## [Sin publicar]
+### Añadido
+- ADR-0015: propuesta de despliegue en AWS.
 
 ## [1.0.3] — 2026-12-21
 ### Corregido

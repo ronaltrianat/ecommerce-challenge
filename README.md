@@ -89,7 +89,7 @@ Detalle de los datos y casos de demostración: [`docs/demo.md`](docs/demo.md). S
 | Autenticación | JWT sin estado + BCrypt | SPA y API replicable; limitación: no se revoca antes de expirar | [0003](docs/adr/0003-autenticacion-jwt.md) |
 | Base de datos | PostgreSQL real también en pruebas (sin H2), Flyway | Las restricciones del esquema se prueban de verdad | [0007](docs/adr/0007-postgresql-flyway-testcontainers.md) |
 
-Las 14 decisiones: [`docs/adr`](docs/adr/README.md).
+Las 15 decisiones: [`docs/adr`](docs/adr/README.md).
 
 ## Mapa de la documentación
 
