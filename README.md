@@ -9,7 +9,7 @@ Servicio e-commerce (productos, inventario, órdenes, descuentos por promoción,
 ## Ruta de lectura sugerida
 
 1. **Arráncalo** (sección siguiente, un comando) e inicia sesión como `ana@demo.local`.
-2. **Pruébalo (5 min):** *Productos* → *Nueva orden* (el cotizador muestra el descuento antes de comprar) → *Pedido aleatorio*. Con `admin@demo.local`: *Reportes*, *Auditoría*, *Promociones*.
+2. **Pruébalo (5 min):** *Productos* → *Agregar* → *Ver mi pedido* (el cotizador muestra el descuento antes de confirmar) → *Pedido aleatorio*. Con `admin@demo.local`: *Reportes*, *Auditoría*, *Promociones*.
 3. **Entiéndelo:** [decisiones de un vistazo](#decisiones-de-un-vistazo) → [`docs/architecture.md`](docs/architecture.md) → [ADR-0005](docs/adr/0005-politica-de-descuentos.md) (descuentos) y [ADR-0006](docs/adr/0006-concurrencia-de-stock.md) (stock).
 4. **Compruébalo:** [`docs/pruebas.md`](docs/pruebas.md) mapea cada regla de negocio a la prueba que la verifica.
 

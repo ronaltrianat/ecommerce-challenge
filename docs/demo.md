@@ -11,19 +11,22 @@ Datos de demostración (perfil `demo`, activo por defecto en `.env.example`). Es
 
 Catálogo: 15 productos (1 inactivo `OLD-001`, 2 con stock 2: `COF-001` y `DSK-001`). Hay una promoción **vigente hoy** (hace 7 días → dentro de 30): 10 % / 50 % aleatorio / +5 % frecuente. Los rankings no tienen empates: más vendidos `MOU-001` 11, `HDP-001` 7, `KEY-001` 6, `NTB-001` 5, `BTL-001` 4.
 
-## Casos de descuento para mostrar (subtotal de ejemplo: ratón `MOU-001` = 24.50)
+## Casos de descuento para mostrar (producto de ejemplo: ratón `MOU-001` = 24,50)
 
-| # | Quién | Qué hace | Descuento esperado |
+Orden recomendado: así la ventana de la promoción se mueve **una sola vez**.
+
+| # | Quién | Qué hace | Resultado esperado |
 |---|---|---|---|
-| 1 | Admin | En *Promociones*, mover la ventana al pasado → luis hace una orden | **0 %** (fuera de rango) |
-| 2 | Admin | Restaurar la ventana → luis hace la misma orden | **10 %** → 2.45 |
-| 3 | luis | **Pedido aleatorio** | **50 %** (reemplaza al 10 %) |
-| 4 | ana | Orden normal | **15 %** (10 + 5 frecuente) → 3.68 |
-| 5 | ana | **Pedido aleatorio** | **55 %** (50 + 5) |
-| 6 | Admin | Ventana en el pasado → ana pide aleatorio | **0 %** (el 50 % solo vale dentro del rango) |
-| 7 | luis | Pedir 3 de `COF-001` (stock 2) | **Error 409** «stock insuficiente», sin orden ni descuento de stock |
+| 1 | luis | Pedido normal | **10 %**: descuento 2,45 → total **22,05** |
+| 2 | luis | **Pedido aleatorio** | **50 %** (reemplaza al 10 %) |
+| 3 | ana | Pedido normal | **15 %** (10 + 5 frecuente): 2,45 + 1,23 → total **20,82** |
+| 4 | ana | **Pedido aleatorio** | **55 %** (50 + 5) |
+| 5 | luis | Pedir 3 de `COF-001` (stock 2) | **Error 409** «stock insuficiente»; sin orden y sin cambio de stock |
+| 6 | admin | En *Promociones*, mover el **Fin** al pasado → luis compra normal y ana pide aleatorio | **0 %** en ambos (fuera del rango, el 50 % tampoco aplica) |
 
-El cotizador de la pantalla de orden muestra el desglose **antes** de confirmar.
+Tras el caso 2 Luis ya tiene 3 pedidos y pasaría a ser frecuente; no afecta a los casos siguientes porque en el 5 no se crea orden y en el 6 no hay promoción. El cotizador de la pantalla *Nuevo pedido* muestra el desglose **antes** de confirmar.
+
+Los textos en pantalla y la narración de cada escena están en [`video-guion.md`](video-guion.md).
 
 ## Guion (8–10 min)
 
