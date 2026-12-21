@@ -126,6 +126,7 @@ En Windows, ejecuta los comandos desde Git Bash o WSL (`./mvnw` y `export` son d
 | Síntoma | Causa y solución |
 |---|---|
 | `port is already allocated` al levantar | Otro proceso usa 4200, 8080 o 5432. Cambia `WEB_PORT`, `API_PORT` o `DB_PORT` en `.env` y repite `docker compose up`. |
+| Reinicié el equipo / Docker y el API no responde | Con versiones anteriores del compose la BD no volvía a arrancar sola. Recupera todo **sin perder datos** con `docker compose up -d` (sin `-v`). Con el compose actual (`restart: unless-stopped` en `db`) se recupera sola; para aplicarlo en un stack ya creado, ejecuta `docker compose up -d` una vez. |
 | Las órdenes salen con **0 % de descuento** | La promoción demo se crea relativa al día en que se creó la BD (hace 7 días → dentro de 30) y puede haber caducado en un volumen viejo. O bien edítala en *Promociones* (admin), o recrea los datos: `docker compose down -v && docker compose up --build`. |
 | Cambié `SPRING_PROFILES_ACTIVE` y no pasa nada | La BD ya existe en el volumen. `docker compose down -v` la borra y se vuelve a inicializar. |
 | El API no arranca: `JWT_SECRET` | Falta o tiene menos de 32 caracteres. Genera una: `openssl rand -base64 48`. |
