@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { login, readBreakdown, USERS } from './support';
+import { login, readBreakdown, submitLogin, USERS } from './support';
 
 test('customer places a standard order and sees the discount breakdown', async ({ page }) => {
   await login(page, USERS.ana);
@@ -42,4 +42,26 @@ test('customer places a random order', async ({ page }) => {
   await expect(page.locator('.breakdown')).toContainText('Pedido aleatorio (50%)');
   await expect(page.locator('.breakdown')).not.toContainText('Promoción vigente (10%)');
   await expect(page.getByText('Aleatorio', { exact: true })).toBeVisible();
+});
+
+test('the basket of one customer is not shown to the next one in the same tab', async ({
+  page,
+}) => {
+  await login(page, USERS.ana);
+  const row = page.getByRole('row').filter({ hasText: 'MOU-001' });
+  await row.getByRole('button', { name: /Agregar/ }).click();
+  await page.getByRole('link', { name: 'Ver mi pedido' }).click();
+  await expect(page.getByRole('button', { name: 'Confirmar pedido' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Menú de usuario' }).click();
+  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click();
+  await expect(page).toHaveURL(/\/login/);
+
+  // Sign in without page.goto(): reloading the page would empty the basket and hide the problem.
+  await submitLogin(page, USERS.luis);
+  await page.getByRole('link', { name: 'Ver mi pedido' }).click();
+  await expect(page).toHaveURL(/\/pedidos\/nuevo$/);
+  await expect(page.getByRole('heading', { name: 'Nuevo pedido' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'MOU-001' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Confirmar pedido' })).toBeHidden();
 });

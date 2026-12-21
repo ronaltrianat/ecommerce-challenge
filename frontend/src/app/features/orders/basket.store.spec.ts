@@ -1,4 +1,9 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { sessionToken } from '../../../testing/jwt';
+import { AuthService } from '../../core/auth/auth.service';
 import { BasketStore, clampQuantity, toOrderRequest } from './basket.store';
 
 const lamp = { id: 1, sku: 'LAMP-1', name: 'Lámpara', price: 25.5 };
@@ -7,6 +12,10 @@ const desk = { id: 2, sku: 'DESK-1', name: 'Escritorio', price: 100 };
 describe('BasketStore', () => {
   let basket: BasketStore;
   beforeEach(() => {
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
     basket = TestBed.inject(BasketStore);
   });
 
@@ -61,6 +70,44 @@ describe('BasketStore', () => {
       basket.complete();
       expect(basket.isEmpty()).toBe(true);
       basket.add(lamp);
+      expect(basket.idempotencyKey()).not.toBe(first);
+    });
+  });
+
+  describe('session', () => {
+    function signIn(sub: string): void {
+      TestBed.inject(AuthService).login({ email: 'x@demo.local', password: 'x' }).subscribe();
+      TestBed.inject(HttpTestingController)
+        .expectOne('/api/v1/auth/login')
+        .flush({ accessToken: sessionToken(['CUSTOMER'], 3600, 'x@demo.local', sub) });
+    }
+
+    beforeEach(() => {
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    });
+
+    it('is emptied on logout, so the next user of the tab does not inherit it', () => {
+      signIn('1');
+      basket.add(lamp, 2);
+      expect(basket.itemCount()).toBe(2);
+
+      TestBed.inject(AuthService).logout();
+      signIn('2');
+
+      expect(basket.isEmpty()).toBe(true);
+      expect(basket.itemCount()).toBe(0);
+    });
+
+    it('does not reuse the idempotency key of the previous session', () => {
+      signIn('1');
+      basket.add(lamp);
+      const first = basket.idempotencyKey();
+
+      TestBed.inject(AuthService).logout();
+      signIn('2');
+      basket.add(lamp);
+
+      expect(basket.lines().map((l) => l.quantity)).toEqual([1]);
       expect(basket.idempotencyKey()).not.toBe(first);
     });
   });
