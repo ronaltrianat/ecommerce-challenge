@@ -2,7 +2,7 @@
 
 Servicio e-commerce (productos, inventario, órdenes, descuentos por promoción, reportes y auditoría) con **Spring Boot 4.1 / Java 25** y un frontend **Angular 22**, sobre **PostgreSQL 17**. Monolito modular con las decisiones documentadas y verificadas por pruebas automáticas.
 
-> **Video de demostración (≈ 11 min):** [https://youtu.be/4jq3Kp-SFyM](https://youtu.be/4jq3Kp-SFyM) · **Datos y guion:** [`docs/demo.md`](docs/demo.md)
+> **Video de demostración (≈ 11 min):** [https://youtu.be/4jq3Kp-SFyM](https://youtu.be/4jq3Kp-SFyM) · **Repetir la demo:** [`docs/demo.md`](docs/demo.md)
 >
 > **Idioma:** la documentación está en español; el código, los identificadores y los nombres de pruebas, en inglés. Glosario en [`docs/supuestos.md`](docs/supuestos.md#glosario-españolinglés).
 
@@ -101,7 +101,7 @@ Las 14 decisiones: [`docs/adr`](docs/adr/README.md).
 | [`docs/configuracion.md`](docs/configuracion.md) | Todas las variables de entorno y propiedades |
 | [`docs/pruebas.md`](docs/pruebas.md) | Cómo ejecutar cada prueba y qué regla verifica cada una |
 | [`docs/seguridad.md`](docs/seguridad.md) | Qué protege, qué no y por qué |
-| [`docs/demo.md`](docs/demo.md) | Datos demo, casos de descuento y guion del video |
+| [`docs/demo.md`](docs/demo.md) | Datos demo y casos de descuento para repetir la demostración |
 | [`docs/adr/`](docs/adr/README.md) | Decisiones de arquitectura |
 | [`docs/openapi.yaml`](docs/openapi.yaml) | Contrato del API (verificado por una prueba) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) | Flujo de trabajo y versiones |

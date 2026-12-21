@@ -11,8 +11,7 @@ Punto de entrada a todo lo que no es código. Si es tu primera vez, empieza por 
 | Saber qué variable configura qué | [`configuracion.md`](configuracion.md) |
 | Ejecutar las pruebas y saber qué regla verifica cada una | [`pruebas.md`](pruebas.md) |
 | Revisar la seguridad: qué se protege y qué no | [`seguridad.md`](seguridad.md) |
-| Ver los datos demo y el guion del video | [`demo.md`](demo.md) |
-| Grabar el video: textos en pantalla y narración por escena | [`video-guion.md`](video-guion.md) |
+| Repetir la demostración: cuentas, datos y casos de descuento con importes | [`demo.md`](demo.md) |
 | Consultar el contrato del API (verificado por una prueba) | [`openapi.yaml`](openapi.yaml) |
 | Ver el esquema de la base de datos (volcado legible de las migraciones) | [`db/schema.sql`](db/schema.sql) |
 
