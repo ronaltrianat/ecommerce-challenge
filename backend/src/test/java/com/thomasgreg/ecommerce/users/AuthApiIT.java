@@ -10,7 +10,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -142,6 +148,34 @@ class AuthApiIT {
 		jdbc.sql("UPDATE app_user SET status = 'DISABLED' WHERE email = :e").param("e", email).update();
 
 		login(email, PASSWORD).andExpect(status().isUnauthorized());
+	}
+
+	/**
+	 * Regression: a login used to hold one connection while its audit entry asked for a second one, so more
+	 * simultaneous logins than the pool has connections (10) blocked the whole API until the 30 s timeout.
+	 */
+	@Test
+	void moreSimultaneousLoginsThanPooledConnectionsAllSucceed() throws Exception {
+		String email = uniqueEmail();
+		register(email, PASSWORD).andExpect(status().isCreated());
+		int logins = 30;
+		List<Callable<Integer>> tasks = new ArrayList<>();
+		for (int i = 0; i < logins; i++) {
+			String password = i % 2 == 0 ? PASSWORD : "Wrong-Password-1";
+			tasks.add(() -> login(email, password).andReturn().getResponse().getStatus());
+		}
+
+		List<Integer> statuses = new ArrayList<>();
+		try (ExecutorService pool = Executors.newFixedThreadPool(logins)) {
+			for (Future<Integer> f : pool.invokeAll(tasks)) {
+				statuses.add(f.get());
+			}
+		}
+
+		org.assertj.core.api.Assertions.assertThat(statuses).containsOnly(200, 401);
+		org.assertj.core.api.Assertions.assertThat(statuses).filteredOn(s -> s == 200).hasSize(logins / 2);
+		org.assertj.core.api.Assertions.assertThat(jdbc.sql("SELECT count(*) FROM audit_log WHERE actor_name = :e AND action LIKE 'LOGIN_%'")
+			.param("e", email).query(Integer.class).single()).as("every attempt is audited").isEqualTo(logins);
 	}
 
 	@Test

@@ -65,7 +65,7 @@ class AuditApiIT extends ApiIT {
 	}
 
 	@Test
-	void failedLoginsAreRecordedEvenThoughTheirTransactionRollsBack() throws Exception {
+	void failedLoginsAreRecordedInTheirOwnTransaction() throws Exception {
 		var customer = newCustomer();
 
 		post("/api/v1/auth/login", null, """
