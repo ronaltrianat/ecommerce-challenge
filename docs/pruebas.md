@@ -5,10 +5,10 @@
 | Nivel | Cantidad | Herramienta | ¿Necesita Docker? | Comando |
 |---|---|---|---|---|
 | Unitarias backend | 51 | JUnit 5, AssertJ | No | `cd backend && ./mvnw test` |
-| Integración, concurrencia, esquema, contrato, demo backend | 88 | Testcontainers (PostgreSQL 17 real) | **Sí** | `cd backend && ./mvnw verify` |
+| Integración, concurrencia, esquema, contrato, demo backend | 89 | Testcontainers (PostgreSQL 17 real) | **Sí** | `cd backend && ./mvnw verify` |
 | Arquitectura | 17 (incluidas en las 51) | ArchUnit | No | `./mvnw test` |
-| Unitarias frontend | 126 en 31 archivos | Vitest | No | `cd frontend && npm test` |
-| End-to-end | 5 | Playwright | Sí (stack levantado) | `cd frontend && npx playwright test` |
+| Unitarias frontend | 128 en 31 archivos | Vitest | No | `cd frontend && npm test` |
+| End-to-end | 6 | Playwright | Sí (stack levantado) | `cd frontend && npx playwright test` |
 
 Recuentos medidos en la última ejecución completa (`./mvnw verify` y `npm test`); si añades pruebas, cámbialos aquí.
 
@@ -24,7 +24,7 @@ Medidos en una máquina de desarrollo con las imágenes Docker ya descargadas; e
 | `./mvnw test` (solo unitarias) | pocos segundos |
 | `npm test` | ≈ 6 s (medido sin otra carga; la primera vez tras `npm ci` puede ser algo mayor) |
 | `npm run build` | ≈ 6 s |
-| E2E (5 pruebas, contra el stack) | ≈ 5 s |
+| E2E (6 pruebas, contra el stack) | ≈ 5 s |
 
 ## Qué prueba cada regla de negocio
 
@@ -47,10 +47,13 @@ Medidos en una máquina de desarrollo con las imágenes Docker ya descargadas; e
 | Stock insuficiente no deja rastro | `OrderFlowIT#insufficientStockRejectsTheWholeOrderAndLeavesNothingBehind` |
 | El precio queda congelado en la orden | `OrderFlowIT#theOrderKeepsThePriceItWasBoughtAtEvenIfTheCatalogChangesLater` |
 | Un cliente no ve órdenes ajenas | `OrderFlowIT#customersCannotSeeOrCancelOthersOrders` |
-| Restricciones de BD (stock ≥ 0, total coherente, promociones sin solape, bitácora inmutable…) | `SchemaConstraintsIT` (11) |
+| Restricciones de BD (stock ≥ 0, total coherente, promociones sin solape, bitácora append-only…) | `SchemaConstraintsIT` (11) |
 | Auditoría de cada operación | `AuditApiIT` (7) |
+| Más logins simultáneos que conexiones en el pool: ninguno falla y todos se auditan | `AuthApiIT#moreSimultaneousLoginsThanPooledConnectionsAllSucceed` |
+| El carrito no pasa de un usuario al siguiente en la misma pestaña | `basket.store.spec.ts`, `e2e/orders.spec.ts` |
+| La web funciona con un `WEB_PORT` distinto de 4200 | job `e2e` de CI (usa el 4300) |
 | Reportes y desempates | `ReportApiIT` (5) |
-| Login, roles, JWT | `AuthApiIT` (12), `JwtServiceTest` (4), `UserAdminApiIT` (5) |
+| Login, roles, JWT | `AuthApiIT` (13), `JwtServiceTest` (4), `UserAdminApiIT` (5) |
 | Los datos demo producen lo que muestra el video | `DemoDataIT` (4) |
 | Límites entre módulos, capas, pureza del motor | `ArchitectureTest` (17) |
 | El API real coincide con `docs/openapi.yaml` | `OpenApiContractIT` |

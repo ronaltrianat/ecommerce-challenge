@@ -13,7 +13,7 @@ Dos niveles: el archivo **`.env`** (lo lee `docker compose`) y las **propiedades
 | `SPRING_PROFILES_ACTIVE` | No | `demo` | `demo` carga datos de ejemplo (ver [`demo.md`](demo.md)). Vacío = base de datos limpia. **Nunca `demo` fuera de una demostración.** |
 | `ADMIN_EMAIL` | No | `admin@example.com` | Correo del primer administrador (solo sin perfil demo). |
 | `ADMIN_PASSWORD` | No | vacía | Si se define y la tabla de usuarios está vacía, se crea el primer ADMIN. Vacía = no se crea. |
-| `CORS_ORIGINS` | No | `http://localhost:4200` | Orígenes permitidos (lista separada por comas). Solo importa si el navegador llama al API directamente; con compose, nginx hace de proxy y no hay CORS. |
+| `CORS_ORIGINS` | No | `http://localhost:4200` | Orígenes permitidos (lista separada por comas). Solo importa si el navegador llama al API directamente; con compose, nginx hace de proxy y no hay CORS. Excepción: detrás de un proxy con HTTPS, añade aquí el origen público (`https://…`), porque el API recibe la petición por HTTP. |
 | `WEB_PORT` | No | `4200` | Puerto del host para la aplicación web. |
 | `API_PORT` | No | `8080` | Puerto del host para el API y Swagger. |
 | `DB_PORT` | No | `5432` | Puerto del host (solo `127.0.0.1`) para PostgreSQL. Cámbialo si ya tienes uno local. |

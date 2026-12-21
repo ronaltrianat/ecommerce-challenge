@@ -14,7 +14,7 @@ Pirámide con énfasis en lo que puede romper dinero o datos:
 3. **Concurrencia con hilos reales** en la base real: 50 compradores sobre 10 unidades, órdenes con productos solapados en orden inverso, la misma clave de idempotencia en carrera y cancelaciones simultáneas. Se comprobó por mutación que la prueba de interbloqueo falla (PostgreSQL responde `deadlock detected`) si se quita el orden de los bloqueos.
 4. **Arquitectura como código** (ArchUnit): límites entre módulos, capas, `@Transactional` solo en `application`, pureza del motor.
 5. **Contrato**: el API real debe coincidir con `docs/openapi.yaml` (versionado); el cliente del frontend se genera de él y CI detecta la deriva.
-6. **Frontend**: Vitest para lógica y componentes clave; 5 pruebas e2e con Playwright contra el stack real.
+6. **Frontend**: Vitest para lógica y componentes clave; 6 pruebas e2e con Playwright contra el stack real.
 7. **Umbrales que rompen el build**: JaCoCo ≥ 80 % líneas / 65 % ramas global y ≥ 95 % / 90 % en el motor de descuentos; Checkstyle y SpotBugs sin hallazgos.
 
 Los nombres de las pruebas describen la regla («`randomOrderReplacesTheBaseDiscountInsteadOfAddingToIt`»). [`docs/pruebas.md`](../pruebas.md) mapea cada regla de negocio a su prueba.

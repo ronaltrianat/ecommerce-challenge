@@ -32,7 +32,7 @@ flowchart LR
     browser -.->|Swagger UI| api
 ```
 
-* El navegador solo habla con `web`; nginx reenvía `/api/` a `api`. Mismo origen, así que no hace falta CORS en el despliegue. Con `ng serve` tampoco: el servidor de desarrollo usa un proxy (`proxy.conf.json`). La configuración CORS (`CORS_ORIGINS`) existe por si otro cliente llama al API directamente desde un navegador.
+* El navegador solo habla con `web`; nginx reenvía `/api/` a `api`. Mismo origen, así que no hace falta CORS en el despliegue, sea cual sea `WEB_PORT`: nginx conserva el `Host` con su puerto. Con `ng serve` tampoco: el servidor de desarrollo usa un proxy (`proxy.conf.json`). La configuración CORS (`CORS_ORIGINS`) existe por si otro cliente llama al API directamente desde un navegador.
 * `api` es un único proceso sin estado: la autenticación es JWT, no hay sesión en memoria. Se puede replicar detrás de un balanceador sin cambios.
 * La base de datos es el único componente con estado.
 
@@ -171,7 +171,7 @@ erDiagram
         jsonb details "append-only (trigger)" }
 ```
 
-El esquema completo, con índices, restricciones y triggers, está en [`db/schema.sql`](db/schema.sql) (volcado de lo que producen las migraciones Flyway). Principios: el dinero es `NUMERIC(12,2)`; las fechas son `timestamptz` en UTC; las reglas que no deben romperse nunca (stock ≥ 0, total coherente, una sola promoción activa por instante, bitácora inmutable) viven **en la base de datos**, no solo en el código.
+El esquema completo, con índices, restricciones y triggers, está en [`db/schema.sql`](db/schema.sql) (volcado de lo que producen las migraciones Flyway). Principios: el dinero es `NUMERIC(12,2)`; las fechas son `timestamptz` en UTC; las reglas que no deben romperse nunca (stock ≥ 0, total coherente, una sola promoción activa por instante, bitácora append-only) viven **en la base de datos**, no solo en el código.
 
 ## 7. Seguridad
 
