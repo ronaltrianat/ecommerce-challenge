@@ -5,6 +5,13 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado 
 > Las versiones `0.x` y `1.0.0` se etiquetaron **después** de construir el sistema, sobre los commits donde cada hito quedó completo; sus fechas son las del día de la entrega.
 
 ## [Sin publicar]
+### Añadido
+- Video de demostración enlazado en el README (https://youtu.be/4jq3Kp-SFyM).
+- `docs/video-guion.md`: textos en pantalla y narración por escena.
+
+### Corregido
+- `docker-compose.yml`: la base de datos se reinicia sola tras reiniciar el equipo (`restart: unless-stopped`).
+- README y `docs/demo.md`: nombres de la interfaz («Nuevo pedido», no «Nueva orden») y orden de los casos de descuento.
 
 ## [1.0.1] — 2026-12-20
 ### Corregido

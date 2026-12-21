@@ -2,7 +2,7 @@
 
 Servicio e-commerce (productos, inventario, órdenes, descuentos por promoción, reportes y auditoría) con **Spring Boot 4.1 / Java 25** y un frontend **Angular 22**, sobre **PostgreSQL 17**. Monolito modular con las decisiones documentadas y verificadas por pruebas automáticas.
 
-> **Video de demostración:** _(pendiente de grabar y enlazar aquí)_ · **Guion:** [`docs/demo.md`](docs/demo.md)
+> **Video de demostración (≈ 11 min):** [https://youtu.be/4jq3Kp-SFyM](https://youtu.be/4jq3Kp-SFyM) · **Datos y guion:** [`docs/demo.md`](docs/demo.md)
 >
 > **Idioma:** la documentación está en español; el código, los identificadores y los nombres de pruebas, en inglés. Glosario en [`docs/supuestos.md`](docs/supuestos.md#glosario-españolinglés).
 

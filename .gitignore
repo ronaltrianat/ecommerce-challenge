@@ -3,13 +3,38 @@ target/
 node_modules/
 dist/
 .angular/
-# Env / secrets
+coverage/
+playwright-report/
+test-results/
+
+# Env / secrets (solo .env.example se versiona)
 .env
+.env.*
+!.env.example
 *.pem
+*.key
+*.p12
+*.jks
+*.pfx
+
 # IDE / OS
 .idea/
 .vscode/
 *.iml
 .DS_Store
-# Logs
+Thumbs.db
+
+# Herramientas locales de asistentes
+.claude/
+
+# Logs y volcados
 *.log
+*.hprof
+
+# Video de la demostración: pesa decenas de MB y no se puede quitar del historial después.
+# Se publica en YouTube y se enlaza desde el README.
+video/
+*.mp4
+*.mov
+*.mkv
+*.webm

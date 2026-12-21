@@ -1,5 +1,7 @@
 # Guía de demostración y guion del video
 
+> **Video grabado (≈ 11 min):** [https://youtu.be/4jq3Kp-SFyM](https://youtu.be/4jq3Kp-SFyM). Esta guía permite repetir la demostración en tu equipo con los mismos datos.
+
 Datos de demostración (perfil `demo`, activo por defecto en `.env.example`). Esta es la **fuente única** de las cuentas demo (el README solo resume tres). Todas usan la contraseña **`Demo-Password-1`**.
 
 | Usuario | Rol | Situación |
