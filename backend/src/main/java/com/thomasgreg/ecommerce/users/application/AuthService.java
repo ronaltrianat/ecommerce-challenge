@@ -70,14 +70,17 @@ public class AuthService {
 		}
 	}
 
-	@Transactional(readOnly = true)
+	/**
+	 * Deliberately not @Transactional: the audit entry opens its own transaction, and holding a connection while asking
+	 * for a second one exhausts the pool when several users log in at once. It also keeps bcrypt outside any transaction.
+	 */
 	public JwtService.IssuedToken login(String email, String password) {
 		User user = users.findByEmail(User.normalizeEmail(email)).orElse(null);
 		String hash = user != null ? user.getPasswordHash() : dummyHash;
 		boolean matches = !tooLong(password) && passwordEncoder.matches(password, hash);
 		// One message for every failure: the response never reveals whether the email exists.
 		if (user == null || !matches || !user.isActive()) {
-			// Written in its own transaction: this one is about to roll back, the evidence must not.
+			// Written in its own transaction: the login fails, the evidence stays.
 			events.publishEvent(AuditEvent.independent("LOGIN_FAILED", "User", user == null ? null : user.getId(),
 					Map.of("email", User.normalizeEmail(email), "reason", user == null ? "unknown_user" : !user.isActive() ? "disabled" : "bad_password"),
 					user == null ? null : user.getId(), User.normalizeEmail(email)));

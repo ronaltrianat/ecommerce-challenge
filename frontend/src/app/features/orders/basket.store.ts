@@ -1,5 +1,6 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal } from '@angular/core';
 import type { CreateOrderRequest } from '../../api/generated/models';
+import { AuthService } from '../../core/auth/auth.service';
 import { MAX_QUANTITY, MIN_QUANTITY } from '../../core/config/app.constants';
 import { newUuid } from '../../shared/util/uuid';
 
@@ -33,10 +34,17 @@ export function toOrderRequest(lines: readonly BasketLine[]): CreateOrderRequest
  * The key identifies one user intent: it is created the first time the basket is submitted and kept for
  * retries of that same submit (so a lost response never creates a second order). Any change to the basket is
  * a different intent and discards the key; placing the order discards it too.
+ *
+ * The basket belongs to one session: it is emptied when the user logs out or another one logs in.
  */
 @Injectable({ providedIn: 'root' })
 export class BasketStore {
-  private readonly _lines = signal<readonly BasketLine[]>([]);
+  private readonly auth = inject(AuthService);
+  /** Writable, but goes back to empty whenever the session (the decoded token) changes. */
+  private readonly _lines = linkedSignal<unknown, readonly BasketLine[]>({
+    source: this.auth.claims,
+    computation: () => [],
+  });
   private key: string | null = null;
 
   readonly lines = this._lines.asReadonly();

@@ -13,6 +13,11 @@ export const USERS = {
 /** Signs in through the login form and waits for the catalog (the default screen). */
 export async function login(page: Page, email: string): Promise<void> {
   await page.goto('/login');
+  await submitLogin(page, email);
+}
+
+/** Fills in the login form that is already on screen, without reloading the application. */
+export async function submitLogin(page: Page, email: string): Promise<void> {
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña').fill(PASSWORD);
   await page.getByRole('button', { name: 'Iniciar sesión' }).click();

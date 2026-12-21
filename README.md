@@ -53,7 +53,7 @@ Detalle de los datos y casos de demostración: [`docs/demo.md`](docs/demo.md). S
   | Cliente frecuente (≥ 3 órdenes en 90 días) | **+5 puntos** sobre cualquiera de los dos: 15 % o 55 % |
   | Fuera del rango | 0 % |
 
-* **Reportes** (productos activos, top 5 más vendidos, top 5 clientes), **auditoría** inmutable, **usuarios y roles** (ADMIN / CUSTOMER) con JWT.
+* **Reportes** (productos activos, top 5 más vendidos, top 5 clientes), **auditoría** append-only, **usuarios y roles** (ADMIN / CUSTOMER) con JWT.
 
 ## Requisito → dónde está
 
@@ -71,7 +71,7 @@ Detalle de los datos y casos de demostración: [`docs/demo.md`](docs/demo.md). S
 | 50 % pedido aleatorio dentro del rango | `POST /api/v1/orders/random` | `DiscountEngineTest`, `OrderFlowIT` |
 | +5 % cliente frecuente | `FrequentCustomerRule` | `DiscountEngineTest`, `OrderFlowIT` |
 | **Obligatorio** — versionamiento | Git, Conventional Commits, SemVer + tags — [ADR-0010](docs/adr/0010-monorepo-y-versionado.md), [`CHANGELOG.md`](CHANGELOG.md), [releases](../../releases) | — |
-| **Obligatorio** — pruebas unitarias | 51 unitarias + 88 de integración en backend, 126 unitarias y 5 e2e en frontend — [`docs/pruebas.md`](docs/pruebas.md) | `./mvnw verify`, `npm test` |
+| **Obligatorio** — pruebas unitarias | 51 unitarias + 89 de integración en backend, 128 unitarias y 6 e2e en frontend — [`docs/pruebas.md`](docs/pruebas.md) | `./mvnw verify`, `npm test` |
 | Plus — CI/CD | [`.github/workflows`](.github/workflows) (CI, release, CodeQL) — vista en [`docs/architecture.md`](docs/architecture.md#10-cicd) | — |
 | Plus — contenerización | `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`; imágenes publicadas por el workflow de release en `ghcr.io/ronaltrianat/ecommerce-challenge-backend` y `-frontend` | healthchecks, Trivy |
 | Plus — análisis estático | Checkstyle y SpotBugs dentro de `verify`; JaCoCo con umbrales; ESLint, CodeQL, Trivy, gitleaks — umbrales en [`docs/pruebas.md`](docs/pruebas.md#umbrales-de-calidad-que-rompen-el-build) | — |

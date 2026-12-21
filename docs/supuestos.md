@@ -47,7 +47,7 @@ El enunciado y la documentación usan español; el código, inglés. Equivalenci
 | baja lógica | `active = false` | Producto que deja de venderse sin borrarse |
 | cancelar | `OrderStatus.CANCELLED` | Equivale a «borrar» una orden |
 | idempotencia | cabecera `Idempotency-Key` | Reintentar una petición no la duplica |
-| bitácora / auditoría | tabla `audit_log` | Registro inmutable de quién hizo qué |
+| bitácora / auditoría | tabla `audit_log` | Registro append-only de quién hizo qué |
 
 ## Limitaciones conocidas
 

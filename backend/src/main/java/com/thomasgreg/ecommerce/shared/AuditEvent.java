@@ -7,8 +7,9 @@ import java.util.Map;
  * <ul>
  * <li>Normal events are written in the same transaction as the business change (BEFORE_COMMIT), so
  * either both happen or neither does.</li>
- * <li>Independent events (failed logins) are written in their own transaction, because the business
- * transaction rolls back.</li>
+ * <li>Independent events (logins) are written in their own transaction, so they stay even if the operation
+ * fails. Publish them outside any transaction: inside one, each request would need two connections at once
+ * and a burst of requests would exhaust the pool.</li>
  * </ul>
  */
 public record AuditEvent(String action, String entityType, String entityId, Map<String, Object> details, Long actorId,

@@ -3,7 +3,7 @@
 Recorrido con `curl` del flujo completo. Todos los comandos se ejecutaron contra el stack de `docker compose` con el perfil `demo` (ver [`demo.md`](demo.md)). Necesitas `curl` y [`jq`](https://jqlang.github.io/jq/).
 
 * Documentación interactiva: http://localhost:8080/swagger-ui.html · contrato: [`openapi.yaml`](openapi.yaml).
-* Todas las rutas cuelgan de `/api/v1`. Los errores son `ProblemDetail` (RFC 9457) con un `code` estable.
+* Todas las rutas cuelgan de `/api/v1`. Los errores son `ProblemDetail` (RFC 9457); los de negocio, autenticación y validación del cuerpo llevan un `code` estable (ver [Errores](#errores)).
 * La contraseña de las cuentas demo es `Demo-Password-1`.
 
 ```bash
@@ -123,19 +123,22 @@ Filtros de auditoría: `actorId`, `action`, `entityType`, `entityId`, `from`, `t
 
 ## Errores
 
-Forma: `{"status": 409, "title": "...", "detail": "...", "code": "insufficient_stock", "requestId": "..."}`. En validación (400) se añade `errors: [{field, message}]`. El `requestId` es el mismo que sale en el header `X-Request-Id` y en los logs del servidor.
+Forma: `{"status": 409, "title": "...", "detail": "...", "code": "insufficient_stock", "requestId": "..."}`. En la validación del cuerpo (400) se añade `errors: [{field, message}]`. El `requestId` es el mismo que sale en el header `X-Request-Id` y en los logs del servidor.
 
 | HTTP | `code` | Cuándo |
 |---|---|---|
-| 400 | `validation_failed` | Cuerpo o parámetros inválidos (con `errors[]`) |
+| 400 | `validation_failed` | Cuerpo con campos inválidos (con `errors[]`) |
+| 400 | `invalid_sort`, `version_required` | Orden por un campo no permitido; editar una promoción sin `version` |
+| 400, 405 | *(sin `code`)* | Petición que no llega al caso de uso: JSON malformado, parámetro fuera de rango o de otro tipo, falta `Idempotency-Key`, método no permitido. Guíate por `status` y `detail` |
 | 401 | `unauthorized` | Falta el token, expiró o es inválido; login con credenciales erróneas |
 | 403 | `forbidden` | El rol no permite la operación |
 | 404 | `order_not_found`, `product_not_found`, … | No existe, o no es tuyo (órdenes) |
 | 409 | `insufficient_stock` | Un producto no tiene stock suficiente |
 | 409 | `concurrent_modification` | Edición con una `version` vieja (producto, promoción) |
 | 409 | `sku_taken`, `email_taken` | Duplicado de SKU o correo |
+| 409 | `promotion_overlap` | Otra promoción activa se solapa con esa ventana |
 | 422 | `idempotency_key_reused` | Misma `Idempotency-Key` con otro contenido |
-| 422 | `product_unavailable`, `no_products_available`, `promotion_overlap`, `cannot_change_own_role`, … | Regla de negocio incumplida |
+| 422 | `product_unavailable`, `no_products_available`, `cannot_change_own_role`, … | Regla de negocio incumplida |
 
 La lista completa y estable de códigos está en el código fuente (`BusinessRuleException`, `ConflictException`, `NotFoundException`).
 

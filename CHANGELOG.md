@@ -5,6 +5,11 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado 
 > Las versiones `0.x` y `1.0.0` se etiquetaron **después** de construir el sistema, sobre los commits donde cada hito quedó completo; sus fechas son las del día de la entrega.
 
 ## [Sin publicar]
+### Corregido
+- Login: más logins simultáneos que conexiones en el pool (10) bloqueaban todo el API durante 30 s y devolvían 500. El login ya no retiene una conexión mientras la auditoría pide otra.
+- Web: con un `WEB_PORT` distinto de 4200, el login y las demás escrituras respondían 403. nginx conserva ahora el puerto en la cabecera `Host`; el job e2e de CI usa otro puerto para comprobarlo.
+- Carrito: se vacía al cerrar sesión; antes lo veía el siguiente usuario que entrara en la misma pestaña.
+- Documentación: `promotion_overlap` es 409 (no 422); qué errores no llevan `code`; dónde se usa `@Version`; alcance real del trigger de la bitácora (no cubre `TRUNCATE`).
 
 ## [1.0.2] — 2026-12-21
 ### Añadido
