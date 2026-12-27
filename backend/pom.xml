@@ -15,7 +15,7 @@
 	<description>E-commerce challenge PRT-232: products, inventory, orders</description>
 	<properties>
 		<java.version>25</java.version>
-		<springdoc.version>3.3.0</springdoc.version>
+		<springdoc.version>3.3.1</springdoc.version>
 		<archunit.version>1.5.1</archunit.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
